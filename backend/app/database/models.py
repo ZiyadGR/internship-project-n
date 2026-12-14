@@ -77,13 +77,21 @@ class Solution(Base):
     id: Mapped[int] = mapped_column(
         Integer, primary_key=True, index=True
     )
+    tags: Mapped[str] = mapped_column(
+        String(25)
+    )
+    title: Mapped[str] = mapped_column(
+        String(50), nullable=False
+    )
     url: Mapped[str] = mapped_column(
         String(2048), nullable=False
     )
-    solution_name: Mapped[str] = mapped_column(
-        String(50), nullable=False
-    )
     description: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
 
     # Employees who have access to this solution
     employee_access: Mapped[list["UserSolutionAccess"]] = relationship(

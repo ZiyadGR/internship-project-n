@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from database.models import Base
+from app.database.models import Base
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_URL = f"sqlite+aiosqlite:///{BASE_DIR / 'database.db'}"
