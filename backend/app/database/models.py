@@ -120,12 +120,15 @@ class UserSolutionAccess(Base):
     )
     solution_id: Mapped[int] = mapped_column(
         ForeignKey("solutions.id", ondelete="CASCADE"),
-        nullable=False
+        nullable=False,
+        index=True
+    )
+    granted_at: Mapped[DateTime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc) 
     )
 
-    user: Mapped["User"] = relationship(
-        back_populates="solution_access"
-    )
-    solution: Mapped["Solution"] = relationship(
-        back_populates="employee_access"
-    )
+
+
+    user: Mapped["User"] = relationship(back_populates="solution_access")
+    solution: Mapped["Solution"] = relationship(back_populates="employee_access")

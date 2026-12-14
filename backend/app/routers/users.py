@@ -75,5 +75,10 @@ async def get_user(user_id: int, db: Annotated[AsyncSession, Depends(get_async_s
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
 
+@router_users.get("/", response_model=list[UserResponse])
+async def get_users(db: Annotated [AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
+    result = await db.execute(select(models.User))
+    users = result.scalars().all()
+    return users
 
 
