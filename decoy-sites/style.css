@@ -1,0 +1,30 @@
+:root{--forest:#14401f;--brand:#2b843d;--mint:#e5f9e0;--lime:#a3f7b5;--line:#d9e6d6;--text:#1c2b20;--muted:#6b7a6e}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Sora",system-ui,sans-serif;background:var(--mint);color:var(--text);line-height:1.5}
+header.bar{background:var(--forest);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header.bar a{color:var(--lime);text-decoration:none;font-size:14px}
+header.bar strong{font-size:16px}
+main{max-width:760px;margin:28px auto;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px}
+h1{font-size:24px;margin:0 0 4px;color:var(--forest)}
+p.sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:160px}
+.actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border-radius:10px;border:1px solid var(--forest);cursor:pointer;transition:.15s}
+button.primary{background:var(--forest);color:#fff}
+button.primary:hover{background:var(--brand);border-color:var(--brand)}
+button.ghost{background:#fff;color:var(--forest)}
+button.ghost:hover{background:var(--mint)}
+button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:13px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;background:var(--lime);color:var(--forest)}
+.tag.busy{background:#f6d9d9;color:#7a1f1f}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--forest);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;transition:.25s;pointer-events:none}
+#toast.show{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><strong>Expense Report</strong></header>
+<main>
+<div class="card">
+<h1>Expense Report</h1>
+<p class="sub">List your expenses, then submit the report for approval.</p>
+<table>
+<tr><th>Date</th><th>Item</th><th>Amount (MAD)</th></tr>
+<tr><td>02 Dec</td><td>Train ticket</td><td>180</td></tr>
+<tr><td>03 Dec</td><td>Lunch with client</td><td>240</td></tr>
+<tr><td>04 Dec</td><td>Taxi</td><td>65</td></tr>
+<tr><th colspan="2">Total</th><th>485</th></tr>
+</table>
+<div class="actions">
+<button class="ghost" data-toast="New line added (demo)">Add expense</button>
+<button class="ghost" data-toast="Report exported as PDF (demo)">Export</button>
+<button class="primary" data-toast="Report sent for approval">Submit report</button>
+</div>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Rooms</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><strong>Meeting Rooms</strong></header>
+<main>
+<div class="card">
+<h1>Meeting Rooms</h1>
+<p class="sub">Pick a room and book it for today.</p>
+<table>
+<tr><th>Room</th><th>Seats</th><th>Status</th><th></th></tr>
+<tr><td>Atlas</td><td>12</td><td><span class="tag">Free</span></td><td><button class="primary" data-toast="Atlas booked">Book</button></td></tr>
+<tr><td>Rif</td><td>6</td><td><span class="tag busy">Busy</span></td><td><button class="ghost" data-toast="You joined the waitlist for Rif">Join waitlist</button></td></tr>
+<tr><td>Sahara</td><td>20</td><td><span class="tag">Free</span></td><td><button class="primary" data-toast="Sahara booked">Book</button></td></tr>
+<tr><td>Atlantique</td><td>4</td><td><span class="tag">Free</span></td><td><button class="primary" data-toast="Atlantique booked">Book</button></td></tr>
+</table>
+<div class="actions"><button class="ghost" data-toast="No other bookings today">See my bookings</button></div>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@800&display=swap");
+@import "tailwindcss";
+
+@theme{
+  --color-forest: #14401f;
+  --color-brand: #2b843d;
+  --color-mint: #e5f9e0;
+  --color-lime: #a3f7b5;
+
+  --animate-fade-up: fade-up 0.6s ease-out both;
+  --animate-fade-in: fade-in 1s ease-out both;
+  --animate-slow-zoom: slow-zoom 24s ease-in-out infinite alternate;
+  --animate-float-smooth: float-smooth 10s ease-in-out infinite;
+  --animate-slide-up: slide-up 0.9s 0.4s ease-out both;
+  --animate-drift: drift 18s ease-in-out infinite alternate;
+
+  @keyframes drift {
+    from { transform: translate3d(-4%, -3%, 0) scale(1); }
+    to { transform: translate3d(4%, 3%, 0) scale(1.12); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slow-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: none; }
+  }
+
+}
+
+.brand-font {
+  background: linear-gradient(90deg, #14401f, #2b843d, #5fcf8a, #a3f7b5, #5fcf8a, #2b843d, #14401f);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wave 5s ease-in-out infinite alternate;
+}
+
+@keyframes wave {
+  from { background-position: 0% center;}
+  to   { background-position: 100% center; }
+}
+
+button, a { cursor: pointer; }
+input { cursor: text; }
+button:disabled { cursor: not-allowed; }
+p, h1, span { cursor: default; }

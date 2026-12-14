@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IT Support Ticket</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><strong>IT Support Ticket</strong></header>
+<main>
+<div class="card">
+<h1>IT Support Ticket</h1>
+<p class="sub">Describe the problem and we will get back to you.</p>
+<form>
+<label for="cat">Category</label>
+<select id="cat"><option>Laptop</option><option>Network</option><option>Software access</option><option>Printer</option></select>
+<label for="prio">Priority</label>
+<select id="prio"><option>Low</option><option selected>Normal</option><option>Urgent</option></select>
+<label for="desc">What is wrong?</label>
+<textarea id="desc" rows="4"></textarea>
+<div class="actions">
+<button class="primary" data-toast="Ticket #4821 created">Send ticket</button>
+<button type="button" class="ghost" data-toast="Attach a screenshot (demo)">Attach file</button>
+</div>
+</form>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>

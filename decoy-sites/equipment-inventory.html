@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment Loans</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><strong>Equipment Loans</strong></header>
+<main>
+<div class="card">
+<h1>Equipment Loans</h1>
+<p class="sub">Reserve shared equipment or return what you borrowed.</p>
+<label for="q">Search equipment</label>
+<input id="q" type="search" placeholder="Laptop, projector...">
+<table style="margin-top:14px">
+<tr><th>Item</th><th>Status</th><th></th></tr>
+<tr><td>Projector P-12</td><td><span class="tag">Available</span></td><td><button class="primary" data-toast="Projector P-12 reserved">Reserve</button></td></tr>
+<tr><td>Laptop L-07</td><td><span class="tag busy">On loan</span></td><td><button class="ghost" data-toast="We will notify you when it returns">Notify me</button></td></tr>
+<tr><td>Tablet T-03</td><td><span class="tag">Available</span></td><td><button class="primary" data-toast="Tablet T-03 reserved">Reserve</button></td></tr>
+<tr><td>Camera C-02</td><td><span class="tag busy">Borrowed by you</span></td><td><button class="ghost" data-toast="Camera C-02 returned">Return</button></td></tr>
+</table>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>

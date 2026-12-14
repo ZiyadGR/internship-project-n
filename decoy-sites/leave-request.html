@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leave Request</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><strong>Leave Request</strong></header>
+<main>
+<div class="card">
+<h1>Leave Request</h1>
+<p class="sub">Ask for time off. Your manager gets notified.</p>
+<form>
+<div class="row">
+<div><label for="type">Leave type</label>
+<select id="type"><option>Annual leave</option><option>Sick leave</option><option>Family event</option></select></div>
+</div>
+<div class="row">
+<div><label for="from">From</label><input id="from" type="date"></div>
+<div><label for="to">To</label><input id="to" type="date"></div>
+</div>
+<label for="note">Note for your manager</label>
+<textarea id="note" rows="3"></textarea>
+<div class="actions">
+<button class="primary" data-toast="Leave request sent">Send request</button>
+<button type="button" class="ghost" data-toast="Draft saved">Save draft</button>
+<button type="reset" class="ghost">Clear</button>
+</div>
+</form>
+</div>
+</main>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
