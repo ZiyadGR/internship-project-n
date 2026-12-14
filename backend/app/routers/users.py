@@ -16,7 +16,7 @@ from schemas.config import Settings
 router = APIRouter()
 
 
-@router.post("", response_model=UserCreate, status_code=status.HTTP_201_CREATED)
+@router.post("/signup", response_model=UserCreate, status_code=status.HTTP_201_CREATED)
 async def create_user(
     user: UserCreate,
     db: Annotated[AsyncSession, Depends(get_async_session)],

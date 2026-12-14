@@ -153,8 +153,7 @@ export default function Accueil() {
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Rechercher..." />
         </label>
 
-        <Link to="/" className="icon-btn" aria-label="Se déconnecter" title="Se déconnecter">
-          <Icon name="logout" />
+        <Link to="/" onClick={() => localStorage.removeItem("token")} className="icon-btn" aria-label="Se déconnecter" title="Se déconnecter">              <Icon name="logout" />
         </Link>
       </header>
 

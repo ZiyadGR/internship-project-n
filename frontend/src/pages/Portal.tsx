@@ -54,12 +54,11 @@
     setError("");
     setLoading(true);
 
-    const url_login = "http://localhost:8000/login";
-    const url_signup = "http://localhost:8000/api/users";
+    const API = "http://localhost:8000/api/users";
 
     try {
       if (!isLogin) {
-        const res = await fetch(url_signup, {
+        const res = await fetch(`${API}/signup`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(signupPayload),
@@ -80,14 +79,23 @@
         return;
       }
 
-      const res = await fetch(url_login, {
+      const res = await fetch(`${API}/token`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: new URLSearchParams({
+          username: String(payload.email),
+          password: String(payload.password),
+        }),
       });
 
-      if (!res.ok) throw new Error("Login failed");
+      if (!res.ok) {
+        const body = await res.json();
+        throw new Error(
+          typeof body.detail === "string" ? body.detail : "Login failed",
+        );
+      }
 
+      const { access_token } = await res.json();
+      localStorage.setItem("token", access_token);
       navigate("/accueil");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -95,7 +103,6 @@
       setLoading(false);
     }
   }
-
   
   function handleModeChange(newMode: "login" | "signup") {
     setMode(newMode);
