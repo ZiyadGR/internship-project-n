@@ -31,7 +31,7 @@ from sqlalchemy.orm import (
 
 
 class UserRole:
-    EMPLOYER = "employer"
+    DEFAULT = "Default"
     SUPER_ADMIN = "super_admin"
 
 
@@ -60,7 +60,7 @@ class User(Base):
     )
     role: Mapped[str] = mapped_column(
         String(20),
-        default=UserRole.EMPLOYER,
+        default=UserRole.DEFAULT,
         nullable=False
     )
 
