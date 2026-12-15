@@ -4,6 +4,7 @@ from uuid import UUID
 from typing import Literal
 
 
+
 class UserBase(BaseModel):
     fullname: str = Field(min_length=1, max_length=50)
     email: EmailStr = Field(max_length=120)
@@ -41,9 +42,12 @@ class Admin(UserResponse):
     pass
 
 
+
 # Update role
 class UpdateRole(BaseModel):
     role: Literal["Default", "super_admin"]
+
+
 
 # Token JWT
 class Token(BaseModel):

@@ -4,9 +4,9 @@ import unicodedata
 from typing import Annotated
 from uuid import UUID
 from app.limiter import limiter
-from fastapi import APIRouter, Depends, HTTPException, status, Response
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy import func, select, delete, update
+from sqlalchemy import func, select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import models
 from app.dependencies import get_current_user, require_admin
@@ -50,15 +50,17 @@ router_users = APIRouter()
 
 
 
+# Return current user
 @router_users.get("/me", response_model=UserResponse)
 async def read_me(current_user: Annotated[models.User, Depends(get_current_user)]):
     return current_user
 
 
 
+# Create user in database
 @router_users.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/hour")
-async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_async_session)]):
+async def create_user(request: Request, user: UserCreate, db: Annotated[AsyncSession, Depends(get_async_session)]):
     result = await db.execute(
         select(models.User).where(func.lower(models.User.email) == user.email.lower())
     )
@@ -86,9 +88,11 @@ async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_
     return new_user
 
 
+
+# User logins
 @router_users.post("/token", response_model=UserResponse)
 @limiter.limit("5/minute")
-async def login(response: Response, form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: Annotated[AsyncSession, Depends(get_async_session)]):
+async def login(request: Request, response: Response ,form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: Annotated[AsyncSession, Depends(get_async_session)]):
     
     result = await db.execute(
         select(models.User).where(func.lower(models.User.email) == form_data.username.lower())
@@ -116,6 +120,9 @@ async def login(response: Response, form_data: Annotated[OAuth2PasswordRequestFo
 
     return user
 
+
+
+# User log out 
 @router_users.post("/logout")
 async def logout(response: Response):
     response.delete_cookie(
@@ -128,6 +135,8 @@ async def logout(response: Response):
     return {"message": "Logged out"}
 
 
+
+# Shows user with the id 
 @router_users.get("/{user_id}", response_model=UserResponse)
 async def get_user(user_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
     result = await db.execute(select(models.User).where(models.User.id == user_id))
@@ -137,6 +146,8 @@ async def get_user(user_id: UUID, db: Annotated[AsyncSession, Depends(get_async_
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
 
 
+
+# Return all users in database
 @router_users.get("/", response_model=list[UserResponse])
 async def get_users(db: Annotated [AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
     result = await db.execute(select(models.User))
@@ -144,6 +155,8 @@ async def get_users(db: Annotated [AsyncSession, Depends(get_async_session)], _a
     return users
 
 
+
+# Admin only. Update user role to either Default or super_admin
 @router_users.patch("/{user_id}/role", response_model=UserResponse, status_code=status.HTTP_200_OK)
 async def update_role(user_id: UUID, data: UpdateRole, db: Annotated[AsyncSession, Depends(get_async_session)], admin: Annotated[models.User, Depends(require_admin)]):
     user = await db.get(models.User, user_id)
@@ -161,18 +174,18 @@ async def update_role(user_id: UUID, data: UpdateRole, db: Annotated[AsyncSessio
 
 
 
+# Admin only. Delete user from database
 @router_users.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(user_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], admin: Annotated[models.User, Depends(require_admin)]):
-    user = await db.get(models.User, user_id)
+    if user_id == admin.id:
+        raise HTTPException(status_code=400, detail="You cannot delete your own account")
 
+    user = await db.get(models.User, user_id)
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    if user == admin.id:
-        raise HTTPException(status_code=400, detail="You cannot delete your own account")
-
     await db.execute(
-        delete(models.UserSolutionAccess).where(models.UserSolutionAccess.user_id == user)
+        delete(models.UserSolutionAccess).where(models.UserSolutionAccess.user_id == user_id)
     )
     await db.delete(user)
     await db.commit()

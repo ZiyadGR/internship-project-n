@@ -25,6 +25,7 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler) # type: ignore[arg-type]
 
 
+
 @app.middleware("http")
 async def origin_check(request: Request, call_next):
     if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
@@ -32,6 +33,8 @@ async def origin_check(request: Request, call_next):
         if origin and origin not in settings.cors_origins_list:
             return JSONResponse({"detail": "Origin not allowed"}, status_code=403)
     return await call_next(request)
+
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -41,7 +44,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+
 app.include_router(router_users, prefix="/api/users")
 app.include_router(router_solutions, prefix="/api/solutions")
-
-

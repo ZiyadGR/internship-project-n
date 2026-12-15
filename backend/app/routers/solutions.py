@@ -8,6 +8,8 @@ from app.database.db import get_async_session
 from app.schemas.solutions import SolutionResponse, CreateSolution
 from app.schemas.access import AccessCreate, AccessResponse
 from app.dependencies import require_admin, get_current_user
+from sqlalchemy.exc import IntegrityError
+
 
 router_solutions = APIRouter()
 
@@ -21,7 +23,7 @@ async def get_solutions(db: Annotated[AsyncSession, Depends(get_async_session)],
 
 
 
-# Admin only. Creates a new solution (title, tags, url, description).
+# Admin only. Creates a new solution (title, url, description).
 # Refuses if a solution with the same url already exists.
 @router_solutions.post("/", response_model=SolutionResponse, status_code=status.HTTP_201_CREATED)
 async def create_solution(solutions: CreateSolution, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
@@ -30,18 +32,22 @@ async def create_solution(solutions: CreateSolution, db: Annotated[AsyncSession,
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Solution already exists")
 
-
     new_solution = models.Solution(
         title = solutions.title,
         url = str(solutions.url),
         description =  solutions.description,
     )
 
-
     db.add(new_solution)
-    await db.commit()
-    await db.refresh(new_solution)
+    try:
+        await db.commit()
 
+    except IntegrityError:
+        
+        await db.rollback()
+        raise HTTPException(status_code=400, detail="Solution already exists")
+    
+    await db.refresh(new_solution)
     return new_solution
 
 
