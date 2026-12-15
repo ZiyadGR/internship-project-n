@@ -3,29 +3,29 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.database import models
-from app.auth import hash_password
 from app.database.db import get_async_session
 from app.schemas.solutions import SolutionResponse, CreateSolution
-from app.schemas.access import AccessCreate
-from app.dependencies import require_admin
+from app.schemas.access import AccessCreate, AccessResponse
+from app.dependencies import require_admin, get_current_user
 
 router_solutions = APIRouter()
 
-@router_solutions.get("/solutions", response_model=list[SolutionResponse], status_code=status.HTTP_200_OK)
-async def get_solutions(db: Annotated[AsyncSession, Depends(get_async_session)]):
+
+# Admin only. Returns ALL solutions. Used by the admin pages.
+@router_solutions.get("/", response_model=list[SolutionResponse], status_code=status.HTTP_200_OK)
+async def get_solutions(db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
     result = await db.execute(select(models.Solution))
-    solution = result.scalars().all()
-    return solution
+    solutions = result.scalars().all()
+    return solutions
 
 
 
-@router_solutions.post("/solutions", response_model=CreateSolution, status_code=status.HTTP_201_CREATED)
-async def create_solution(solutions: CreateSolution, db: Annotated[AsyncSession, Depends(get_async_session)]):
-    result = await db.execute(
-        select(models.Solution).where(models.Solution.url == solutions.url)
-    )
+# Admin only. Creates a new solution (title, tags, url, description).
+# Refuses if a solution with the same url already exists.
+@router_solutions.post("/", response_model=SolutionResponse, status_code=status.HTTP_201_CREATED)
+async def create_solution(solutions: CreateSolution, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
+    result = await db.execute(select(models.Solution).where(models.Solution.url == solutions.url))
 
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Solution already exists")
@@ -45,7 +45,10 @@ async def create_solution(solutions: CreateSolution, db: Annotated[AsyncSession,
 
 
 
-@router_solutions.post("/solutions/access", status_code=status.HTTP_201_CREATED)
+# Admin only. Gives one user access to one solution.
+# Returns 404 if the user or solution doesn't exist,
+# and 400 if the user already has that access.
+@router_solutions.post("/access", response_model=AccessResponse,status_code=status.HTTP_201_CREATED)
 async def grant_access(data: AccessCreate, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
 
     if not await db.get(models.User, data.user_id):
@@ -77,6 +80,13 @@ async def grant_access(data: AccessCreate, db: Annotated[AsyncSession, Depends(g
     return granted_access
 
 
-@router_solutions.get("/me")
-async def user_solutions():
-    pass
+
+# Returns only the solutions that the logged-in user was given.
+@router_solutions.get("/mine", response_model=list[SolutionResponse], status_code=status.HTTP_200_OK)
+async def user_access_solutions(db: Annotated[AsyncSession, Depends(get_async_session)], current_user: Annotated[models.User, Depends(get_current_user)]):
+    result = await db.execute(
+        select(models.Solution)
+        .join(models.UserSolutionAccess, models.UserSolutionAccess.solution_id == models.Solution.id)
+        .where(models.UserSolutionAccess.user_id == current_user.id)
+    )
+    return result.scalars().all()

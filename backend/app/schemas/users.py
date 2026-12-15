@@ -1,6 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
-
+from uuid import UUID
 
 
 
@@ -27,7 +27,7 @@ class UserCreate(UserBase):
 class UserResponse(BaseModel):
     model_config={"from_attributes": True}
 
-    id: int
+    id: UUID
     fullname: str
     email: EmailStr
     created_at: datetime

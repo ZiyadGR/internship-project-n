@@ -15,11 +15,8 @@ from app.schemas.config import Settings
 router_users = APIRouter()
 
 
-@router_users.post("/signup", response_model=UserCreate, status_code=status.HTTP_201_CREATED)
-async def create_user(
-    user: UserCreate,
-    db: Annotated[AsyncSession, Depends(get_async_session)],
-):
+@router_users.post("/signup", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+async def create_user(user: UserCreate, db: Annotated[AsyncSession, Depends(get_async_session)]):
     result = await db.execute(
         select(models.User).where(func.lower(models.User.email) == user.email.lower())
     )
