@@ -1,7 +1,7 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field 
 from datetime import datetime
 from uuid import UUID
-
+from typing import Literal
 
 
 class UserBase(BaseModel):
@@ -30,6 +30,7 @@ class UserResponse(BaseModel):
     id: UUID
     fullname: str
     email: EmailStr
+    nickname: str
     created_at: datetime
     role: str
 
@@ -40,6 +41,9 @@ class Admin(UserResponse):
     pass
 
 
+# Update role
+class UpdateRole(BaseModel):
+    role: Literal["Default", "super_admin"]
 
 # Token JWT
 class Token(BaseModel):

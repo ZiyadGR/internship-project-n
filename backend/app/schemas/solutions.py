@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, AnyHttpUrl
 from datetime import datetime
 from uuid import UUID
+
 
 
 class SolutionBase(BaseModel):
@@ -9,7 +10,7 @@ class SolutionBase(BaseModel):
 
 # Server sends
 class CreateSolution(SolutionBase):
-    url: str
+    url: AnyHttpUrl
     description: str = Field(min_length=1, max_length=2048)
 
 
@@ -20,5 +21,5 @@ class SolutionResponse(SolutionBase):
 
     id: UUID
     url: str
-    description: str
+    description: str | None
     created_at: datetime

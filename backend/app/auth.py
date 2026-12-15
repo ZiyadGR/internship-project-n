@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 
 password_hash = PasswordHash.recommended()
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/users/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/users/token", auto_error=False)
 
 
 def hash_password(password: str) ->  str:

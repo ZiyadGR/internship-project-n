@@ -1,7 +1,7 @@
 from typing import Annotated
-
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import models
 from app.database.db import get_async_session
@@ -25,14 +25,15 @@ async def get_solutions(db: Annotated[AsyncSession, Depends(get_async_session)],
 # Refuses if a solution with the same url already exists.
 @router_solutions.post("/", response_model=SolutionResponse, status_code=status.HTTP_201_CREATED)
 async def create_solution(solutions: CreateSolution, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
-    result = await db.execute(select(models.Solution).where(models.Solution.url == solutions.url))
+    result = await db.execute(select(models.Solution).where(models.Solution.url == str(solutions.url)))
 
     if result.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Solution already exists")
 
+
     new_solution = models.Solution(
         title = solutions.title,
-        url = solutions.url,
+        url = str(solutions.url),
         description =  solutions.description,
     )
 
@@ -90,3 +91,39 @@ async def user_access_solutions(db: Annotated[AsyncSession, Depends(get_async_se
         .where(models.UserSolutionAccess.user_id == current_user.id)
     )
     return result.scalars().all()
+
+
+
+# Delete solution
+@router_solutions.delete("/{solution_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_solution(solution_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
+    
+    result = await db.get(models.Solution, solution_id)
+    
+    if result is None:
+        raise HTTPException(status_code=404, detail="Solution not found")
+
+    await db.execute(
+        delete(models.UserSolutionAccess).where(models.UserSolutionAccess.solution_id == solution_id)
+    )
+    await db.delete(result)
+    await db.commit()
+
+
+
+# Delete user's solution access
+@router_solutions.delete("/access/{user_id}/{solution_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_user_solution(user_id: UUID, solution_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
+    result = await db.execute(
+        select(models.UserSolutionAccess).where(
+            models.UserSolutionAccess.user_id == user_id,
+            models.UserSolutionAccess.solution_id == solution_id
+        )
+    )
+    access = result.scalar_one_or_none()
+
+    if access is None:
+        raise HTTPException(status_code=404, detail="Access not found")
+
+    await db.delete(access)
+    await db.commit()
