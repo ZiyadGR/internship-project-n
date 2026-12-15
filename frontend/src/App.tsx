@@ -3,6 +3,7 @@ import Portal from "./pages/Portal";
 import Accueil from "./pages/Accueil";
 import { Navigate } from "react-router";
 
+
 function RequireAuth({ children }: { children: React.ReactNode }) {
   return localStorage.getItem("token") ? <>{children}</> : <Navigate to="/" replace />;
 }
