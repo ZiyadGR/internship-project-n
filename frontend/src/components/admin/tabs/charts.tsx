@@ -5,6 +5,10 @@ const ROLE_COLORS = ["#0b2a1c", "#2f7a52", "#7bd6a0"];
 const WEEK_LABELS = ["S1", "S3", "S5", "S7", "S9", "S12"];
 
 export function LaunchesChart({ values }: { values: number[] }) {
+  if (values.length < 2)
+    return (
+      <p className="mt-6 text-sm text-muted">Aucune donnée pour le moment.</p>
+    );
   const max = Math.max(...values);
   // Keep every point inside the 100 x 60 box (the old version drew low values off the bottom).
   const pts = values
@@ -56,11 +60,11 @@ export function LaunchesChart({ values }: { values: number[] }) {
 
 export function RoleDonut({ users }: { users: User[] }) {
   const CIRCUMFERENCE = 88; // 2 * pi * r, with r = 14
+  const total = users.length || 1;
   const counts = ROLES.map((r) => users.filter((u) => u.role === r).length);
   const offsets = counts.map(
     (_, i) =>
-      (counts.slice(0, i).reduce((a, b) => a + b, 0) / users.length) *
-      CIRCUMFERENCE,
+      (counts.slice(0, i).reduce((a, b) => a + b, 0) / total) * CIRCUMFERENCE,
   );
 
   return (
@@ -81,7 +85,7 @@ export function RoleDonut({ users }: { users: User[] }) {
           strokeWidth="5"
         />
         {ROLES.map((r, i) => {
-          const len = (counts[i] / users.length) * CIRCUMFERENCE;
+          const len = (counts[i] / total) * CIRCUMFERENCE;
           return (
             <circle
               key={r}

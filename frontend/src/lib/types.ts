@@ -1,9 +1,10 @@
-export type Role = "Administrateur" | "Éditeur" | "Lecteur";
+export type Role = "Default" | "super_admin";
 
 export type User = {
   id: number;
   name: string;
   email: string;
+  department: string;
   role: Role;
   active: boolean;
   solutions: number[];

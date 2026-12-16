@@ -4,49 +4,19 @@ import Icon, { type IconName } from "../../ui/icons";
 import PageHeader from "../../ui/PageHeader";
 import { card } from "../../ui/styles";
 
-const LAUNCHES_PER_WEEK = [42, 58, 51, 76, 69, 94, 88, 112, 104, 131, 120, 148];
+const LAUNCHES_PER_WEEK: number[] = [];
 
-type Stat = {
-  label: string;
-  value: number;
-  delta: string;
-  icon: IconName;
-  spark: number[];
-};
+type Stat = { label: string; value: number; icon: IconName };
 
 export default function DashboardTab({ data }: { data: AdminData }) {
   const { users, solutions, adminLogs, userLogs } = data;
   const active = users.filter((u) => u.active);
 
   const stats: Stat[] = [
-    {
-      label: "Utilisateurs",
-      value: users.length,
-      delta: "+12 %",
-      icon: "users",
-      spark: [4, 8, 6, 12, 10],
-    },
-    {
-      label: "Actifs maintenant",
-      value: active.length,
-      delta: "+4 %",
-      icon: "pulse",
-      spark: [10, 6, 12, 8, 16],
-    },
-    {
-      label: "Solutions",
-      value: solutions.length,
-      delta: "+1",
-      icon: "book",
-      spark: [6, 6, 10, 10, 14],
-    },
-    {
-      label: "Actions admin (24 h)",
-      value: adminLogs.length,
-      delta: "+8 %",
-      icon: "shield",
-      spark: [12, 14, 8, 16, 20],
-    },
+    { label: "Utilisateurs", value: users.length, icon: "users" },
+    { label: "Actifs maintenant", value: active.length, icon: "pulse" },
+    { label: "Solutions", value: solutions.length, icon: "book" },
+    { label: "Actions admin (24 h)", value: adminLogs.length, icon: "shield" },
   ];
 
   const mostAssigned = solutions
@@ -69,37 +39,16 @@ export default function DashboardTab({ data }: { data: AdminData }) {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
-          <div
-            key={s.label}
-            className={`${card} relative overflow-hidden p-5 pb-10`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500/10 text-brand-600">
-                <Icon name={s.icon} />
-              </span>
-              <span className="rounded-full bg-brand-500/10 px-2 py-0.5 text-xs font-medium text-brand-700">
-                {s.delta}
-              </span>
-            </div>
+          <div key={s.label} className={`${card} p-5`}>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500/10 text-brand-600">
+              <Icon name={s.icon} />
+            </span>
             <div className="mt-4 font-serif text-4xl font-semibold">
               {s.value}
             </div>
             <div className="mt-1 text-xs uppercase tracking-wider text-muted">
               {s.label}
             </div>
-            <svg
-              viewBox="0 0 100 24"
-              preserveAspectRatio="none"
-              className="absolute inset-x-0 bottom-0 h-8 w-full opacity-60"
-            >
-              <polyline
-                points={s.spark.map((y, i) => `${i * 25},${24 - y}`).join(" ")}
-                fill="none"
-                stroke="#2f7a52"
-                strokeWidth="1.5"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
           </div>
         ))}
       </div>
@@ -137,7 +86,9 @@ export default function DashboardTab({ data }: { data: AdminData }) {
                 <div className="h-2 rounded-full bg-brand-900/10">
                   <div
                     className="h-2 rounded-full bg-gradient-to-r from-brand-500 to-brand-300 transition-all duration-700"
-                    style={{ width: `${(n / users.length) * 100}%` }}
+                    style={{
+                      width: `${users.length ? (n / users.length) * 100 : 0}%`,
+                    }}
                   />
                 </div>
               </div>

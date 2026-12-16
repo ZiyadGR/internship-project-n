@@ -3,15 +3,26 @@
 import Link from "next/link";
 import { useState } from "react";
 import { SOLUTIONS0, USERS0 } from "@/lib/data";
+import type { User } from "@/lib/types";
 import Brand from "../ui/Brand";
 import Icon from "../ui/icons";
 import Pill from "../ui/Pill";
 import { card, input } from "../ui/styles";
-import HeroDecoration from "./HeroDecoration";
 import SolutionCard from "./SolutionCard";
 
+const GUEST: User = {
+  id: 0,
+  name: "Invité",
+  email: "",
+  department: "Digital manufacturing",
+  role: "Default",
+  active: false,
+  solutions: [],
+  last: "",
+};
+
 export default function UserHome({ userId }: { userId?: number }) {
-  const me = USERS0.find((u) => u.id === userId) ?? USERS0[2];
+  const me = USERS0.find((u) => u.id === userId) ?? USERS0[0] ?? GUEST;
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("Toutes");
 
@@ -44,18 +55,16 @@ export default function UserHome({ userId }: { userId?: number }) {
 
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-900 via-brand-800 to-brand-500 px-6 pb-20 pt-14 text-white md:px-10">
         <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-300/15 blur-3xl" />
-        <HeroDecoration />
-        <div className="page relative mx-auto max-w-6xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-200">
-            Accueil
-          </p>
-          <h1 suppressHydrationWarning className="mt-3 text-4xl md:text-5xl">
-            {hour < 18 ? "Bonjour" : "Bonsoir"}, {me.name.split(" ")[0]}.
-          </h1>
-          <p className="mt-3 max-w-xl text-brand-100/80">
-            Retrouvez ici les solutions auxquelles vos administrateurs vous ont
-            donné accès.
-          </p>
+          <div className="page relative mx-auto max-w-6xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-200">
+              Accueil
+            </p>
+            <h1 suppressHydrationWarning className="mt-3 text-4xl md:text-5xl">
+              {hour < 18 ? "Bonjour" : "Bonsoir"}, {me.name.split(" ")[0]}.
+            </h1>
+            <p className="mt-3 max-w-xl text-brand-100/80">
+              Retrouvez ici les solutions.
+            </p>
           <div className="mt-6 flex flex-wrap gap-2">
             <Pill cls="bg-white/15 text-white">{me.role}</Pill>
             <Pill cls="bg-white/15 text-white">

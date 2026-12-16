@@ -68,7 +68,7 @@ export default function Login() {
               </h2>
               <p key={"p" + mode} className="access-description swap swap-2">
                 {signingUp
-                  ? "Get started with your OCP work email."
+                  ? "Get started with your work email."
                   : "Sign in to the Model Marketplace."}
               </p>
 
@@ -137,7 +137,7 @@ export default function Login() {
                     <input
                       type="email"
                       name="email"
-                      placeholder="name@ocp.ma"
+                      placeholder="name@gmail.com"
                       autoComplete="username"
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
@@ -146,6 +146,20 @@ export default function Login() {
                   </span>
                 </label>
                 <div className={signingUp ? "pw-grid" : undefined}>
+                  {signingUp && (
+                    <label className="field slide-in" style={{ animationDelay: ".1s" }}>
+                      Department / site
+                      <span className="input-wrap">
+                        <Icon name="building" />
+                        <input
+                          name="department"
+                          placeholder="e.g. Digital Manufacturing"
+                          autoComplete="organization"
+                          required
+                        />
+                      </span>
+                    </label>
+                  )}
                   <div
                     key={"pw" + mode}
                     className="password-field slide-in"
@@ -237,15 +251,15 @@ export default function Login() {
                   </p>
                 )}
               </form>
-              <div className="employee-note">
+              {/* <div className="employee-note">
                 <Icon name="shield" size={15} /> For authorized OCP employees
                 only.
-              </div>
+              </div> */}
             </div>
           </section>
         </main>
         <footer className="site-footer">
-          <span>© {new Date().getFullYear()} OCP. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} group OCP, Digital Manufacturing. All rights reserved.</span>
         </footer>
       </div>
       <InfoDialogs />

@@ -50,7 +50,7 @@ export default function AdminPanel() {
 
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-[#f3f8f4]/85 px-6 py-3 text-sm backdrop-blur md:px-10">
           <span className="text-muted">
-            OCP Model Marketplace <span className="mx-1 text-muted/50">/</span>
+              Model Marketplace <span className="mx-1 text-muted/50">/</span>
             <span className="font-medium text-ink">{current.label}</span>
           </span>
           <span className="flex items-center gap-2 text-xs text-muted">

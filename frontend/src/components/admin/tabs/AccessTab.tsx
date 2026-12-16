@@ -6,8 +6,20 @@ import { card } from "../../ui/styles";
 
 export default function AccessTab({ data }: { data: AdminData }) {
   const { users, solutions } = data;
-  const [selectedId, setSelectedId] = useState(1);
-  const selected = users.find((u) => u.id === selectedId)!;
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selected = users.find((u) => u.id === selectedId) ?? users[0];
+
+  if (!selected) {
+    return (
+      <>
+        <PageHeader
+          title="Accès aux solutions"
+          sub="Choisissez les liens de solutions que chaque utilisateur est autorisé à voir."
+        />
+        <p className="text-sm text-muted">Aucun utilisateur pour le moment.</p>
+      </>
+    );
+  }
 
   return (
     <>
@@ -18,7 +30,7 @@ export default function AccessTab({ data }: { data: AdminData }) {
       <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
         <div className={`${card} space-y-1 p-2`}>
           {users.map((u) => {
-            const on = selectedId === u.id;
+            const on = selected.id === u.id;
             return (
               <button
                 key={u.id}
@@ -45,7 +57,7 @@ export default function AccessTab({ data }: { data: AdminData }) {
         <div className={`${card} p-6`}>
           <h2 className="text-2xl">{selected.name}</h2>
           <p className="mb-5 text-sm text-muted">
-            {selected.email} · {selected.role}
+            {selected.email} · {selected.department} · {selected.role}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {solutions.map((s) => {

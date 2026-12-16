@@ -1297,3 +1297,19 @@ body:has(.portal) {
 .password-field.slide-in {
   animation: field-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+
+.access-inner.card {
+  height: auto;
+  min-height: 0;
+}
+.access-inner.card form:not([method]) {
+  flex: 0 0 auto;
+}
+.submit,
+.access-inner.card .submit {
+  margin-top: 20px;
+}
+.column .portal-main {
+  align-items: start;
+  padding-block: clamp(8px, 4vh, 40px);
+}

@@ -27,6 +27,7 @@ export default function UsersTab({ data, q, onSearch }: Props) {
         head={
           <>
             <Th>Utilisateur</Th>
+            <Th>Département / site</Th>
             <Th>Rôle</Th>
             <Th>Statut</Th>
             <Th />
@@ -44,6 +45,7 @@ export default function UsersTab({ data, q, onSearch }: Props) {
                 </div>
               </div>
             </td>
+            <td className="px-4 py-3 text-muted">{u.department}</td>
             <td className="px-4 py-3">
               <select
                 value={u.role}

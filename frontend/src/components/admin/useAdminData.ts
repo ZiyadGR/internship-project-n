@@ -1,21 +1,22 @@
-import { useState } from "react";
-import {
-  ADMIN_IP,
-  ADMIN_NAME,
-  ADMINLOGS0,
-  SOLUTIONS0,
-  USERLOGS0,
-  USERS0,
-} from "@/lib/data";
-import type { Role, Solution, User } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { ADMIN_IP, ADMIN_NAME } from "@/lib/data";
+import { api } from "@/lib/api";
+import type { Log, Role, Solution, User } from "@/lib/types";
 import { now } from "@/lib/utils";
 
 /** All admin-panel data and the actions that change it (each action writes to the audit log). */
 export function useAdminData() {
-  const [users, setUsers] = useState(USERS0);
-  const [solutions, setSolutions] = useState(SOLUTIONS0);
-  const [adminLogs, setAdminLogs] = useState(ADMINLOGS0);
-  const [userLogs] = useState(USERLOGS0);
+  const [users, setUsers] = useState<User[]>([]);
+  const [solutions, setSolutions] = useState<Solution[]>([]);
+  const [adminLogs, setAdminLogs] = useState<Log[]>([]);
+  const [userLogs, setUserLogs] = useState<Log[]>([]);
+
+  useEffect(() => {
+    api.users().then(setUsers).catch(console.error);
+    api.solutions().then(setSolutions).catch(console.error);
+    api.adminLogs().then(setAdminLogs).catch(console.error);
+    api.userLogs().then(setUserLogs).catch(console.error);
+  }, []);
 
   const audit = (action: string, target: string) =>
     setAdminLogs((l) => [
