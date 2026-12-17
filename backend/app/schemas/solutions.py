@@ -8,10 +8,20 @@ class SolutionBase(BaseModel):
     title: str = Field(min_length=1, max_length=50)
 
 
+
 # Server sends
 class CreateSolution(SolutionBase):
     url: AnyHttpUrl
     description: str = Field(min_length=1, max_length=2048)
+
+
+
+# 
+class UpdateSolution(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=50)
+    url: AnyHttpUrl | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=2048)
+
 
 
 

@@ -42,8 +42,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    
 )
-
 
 
 app.include_router(router_users, prefix="/api/users")

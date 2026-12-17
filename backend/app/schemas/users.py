@@ -20,6 +20,7 @@ class UserLogin(BaseModel):
 
 # Signup Request
 class UserCreate(UserBase):
+    department: str = Field(min_length=1, max_length=100)
     password: str = Field(min_length=8)
 
 
@@ -31,6 +32,7 @@ class UserResponse(BaseModel):
     id: UUID
     fullname: str
     email: EmailStr
+    department: str
     nickname: str
     created_at: datetime
     role: str
@@ -47,6 +49,10 @@ class Admin(UserResponse):
 class UpdateRole(BaseModel):
     role: Literal["Default", "super_admin"]
 
+
+
+class UpdateProfile(BaseModel):
+    fullname: str = Field(min_length=1, max_length=50)
 
 
 # Token JWT

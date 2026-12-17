@@ -8,11 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func, select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
+from solutions import SolutionResponse
 from app.database import models
 from app.dependencies import get_current_user, require_admin
 from app.auth import hash_password, verify_password, create_access_token
 from app.database.db import get_async_session
-from app.schemas.users import UserCreate, UserResponse, UpdateRole
+from app.schemas.users import UserCreate, UserResponse, UpdateRole, UpdateProfile
 from app.schemas.config import settings
 from sqlalchemy.exc import IntegrityError
 
@@ -70,6 +71,7 @@ async def create_user(request: Request, user: UserCreate, db: Annotated[AsyncSes
     new_user = models.User(
         fullname=user.fullname,
         email=user.email.lower(),
+        department=user.department,
         nickname=await generate_nickname(db, user.fullname),
         password_hash=hash_password(user.password)
     )
@@ -156,6 +158,26 @@ async def get_users(db: Annotated [AsyncSession, Depends(get_async_session)], _a
 
 
 
+# Retrieving specific user's assigned solutions as an administrator
+@router_users.get("/{user_id}/solutions", response_model=list[SolutionResponse], status_code=status.HTTP_200_OK)
+async def get_user_solution(user_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
+    user = await db.get(models.User, user_id)
+
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
+
+    solutions = await db.execute(
+        select(models.Solution)
+        .join(models.UserSolutionAccess, models.Solution.id == models.UserSolutionAccess.solution_id)
+        .where(models.UserSolutionAccess.user_id == user_id)
+        )
+
+    result = solutions.scalars().all()
+    return result
+
+
+
+
 # Admin only. Update user role to either Default or super_admin
 @router_users.patch("/{user_id}/role", response_model=UserResponse, status_code=status.HTTP_200_OK)
 async def update_role(user_id: UUID, data: UpdateRole, db: Annotated[AsyncSession, Depends(get_async_session)], admin: Annotated[models.User, Depends(require_admin)]):
@@ -172,6 +194,16 @@ async def update_role(user_id: UUID, data: UpdateRole, db: Annotated[AsyncSessio
     await db.refresh(user)
     return user
 
+
+
+@router_users.patch("/me", response_model=UserResponse, status_code=status.HTTP_200_OK)
+async def update_profile(data: UpdateProfile, db: Annotated[AsyncSession, Depends(get_async_session)], current_user: Annotated[models.User, Depends(get_current_user)]):
+    current_user.fullname = data.fullname
+
+    await db.commit()
+    await db.refresh(current_user)
+
+    return current_user
 
 
 # Admin only. Delete user from database

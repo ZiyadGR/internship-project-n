@@ -5,7 +5,7 @@ from sqlalchemy import select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import models
 from app.database.db import get_async_session
-from app.schemas.solutions import SolutionResponse, CreateSolution
+from app.schemas.solutions import SolutionResponse, CreateSolution, UpdateSolution
 from app.schemas.access import AccessCreate, AccessResponse
 from app.dependencies import require_admin, get_current_user
 from sqlalchemy.exc import IntegrityError
@@ -14,12 +14,29 @@ from sqlalchemy.exc import IntegrityError
 router_solutions = APIRouter()
 
 
+@router_solutions.get("/access", response_model=list[AccessResponse])
+async def list_access(db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
+    result = await db.execute(select(models.UserSolutionAccess))
+    return result.scalars().all()
+
+
+
 # Admin only. Returns ALL solutions. Used by the admin pages.
 @router_solutions.get("/", response_model=list[SolutionResponse], status_code=status.HTTP_200_OK)
 async def get_solutions(db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
     result = await db.execute(select(models.Solution))
     solutions = result.scalars().all()
     return solutions
+
+
+
+# To retrieve all solution access assignements
+@router_solutions.get("/access", response_model=list[AccessResponse], status_code=status.HTTP_200_OK)
+async def get_assignments_access(db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
+    result = await db.execute(select(models.UserSolutionAccess))
+    solutions = result.scalars().all()
+    return solutions
+
 
 
 
@@ -81,7 +98,12 @@ async def grant_access(data: AccessCreate, db: Annotated[AsyncSession, Depends(g
     )
     db.add(granted_access)
 
-    await db.commit()
+    try:   
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="Could not grant access due to a database contraint conflict")
+    
     await db.refresh(granted_access)
 
     return granted_access
@@ -91,6 +113,10 @@ async def grant_access(data: AccessCreate, db: Annotated[AsyncSession, Depends(g
 # Returns only the solutions that the logged-in user was given.
 @router_solutions.get("/mine", response_model=list[SolutionResponse], status_code=status.HTTP_200_OK)
 async def user_access_solutions(db: Annotated[AsyncSession, Depends(get_async_session)], current_user: Annotated[models.User, Depends(get_current_user)]):
+    if current_user.role == models.UserRole.SUPER_ADMIN:
+        result = await db.execute(select(models.Solution))
+        return result.scalars().all()
+
     result = await db.execute(
         select(models.Solution)
         .join(models.UserSolutionAccess, models.UserSolutionAccess.solution_id == models.Solution.id)
@@ -100,8 +126,44 @@ async def user_access_solutions(db: Annotated[AsyncSession, Depends(get_async_se
 
 
 
+@router_solutions.patch("/{solution_id}", response_model=SolutionResponse ,status_code=status.HTTP_200_OK)
+async def edit_solution(solution_id: UUID, data: UpdateSolution, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
+    solution = await db.get(models.Solution, solution_id)
+
+    if solution is None:
+        raise HTTPException(status_code=404, detail="Solution doesn't exist")
+
+    updates = data.model_dump(exclude_unset=True)
+
+    for key, value in updates.items():
+        if value is None:
+            raise HTTPException(
+                status_code=422,
+                detail=f"{key} cannot be null"
+            )
+
+        if key == "url":
+            value = str(value)
+
+        setattr(solution, key, value)
+
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Solution URL already exists"
+        )
+
+    await db.refresh(solution)
+    return solution
+
+
+
+
 # Delete solution
-@router_solutions.delete("/{solution_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router_solutions.delete("/{solution_id}", status_code=status.HTTP_200_OK)
 async def delete_solution(solution_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
     
     result = await db.get(models.Solution, solution_id)
