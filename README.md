@@ -32,6 +32,15 @@ email address). It sets an HttpOnly cookie, which the browser will send on
 subsequent requests. The endpoint returns the user profile, not a bearer token.
 The first administrator is still promoted manually in the local database.
 
+### OpenReplay configuration (optional)
+
+Once OpenReplay is deployed, set `OPENREPLAY_BASE_URL` to the instance's API
+base URL, `OPENREPLAY_API_KEY` to its organization API key, and
+`OPENREPLAY_PORTAL_PROJECT_KEY` to the portal's tracking project key in
+`backend/.env`. Keep the organization API key server-side and never expose it
+to the browser or commit it to Git. The backend can start without these settings.
+The base URL must match the version of the deployed OpenReplay API.
+
 ### Existing database
 
 Before upgrading, back up `backend/app/database.db` if you already have data.

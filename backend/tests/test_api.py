@@ -38,6 +38,30 @@ class APITests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status_code, status, response.text)
         return response.json() if response.content else None
 
+    def test_openreplay_settings(self):
+        from app.schemas.config import Settings
+        from pydantic import ValidationError
+
+        with patch.dict(os.environ, {"SECRET_KEY": "test-only-secret-not-for-production-12345"}, clear=True):
+            defaults = Settings(_env_file=None)
+            self.assertIsNone(defaults.openreplay_base_url)
+            self.assertIsNone(defaults.openreplay_api_key)
+            self.assertIsNone(defaults.openreplay_portal_project_key)
+
+            with patch.dict(os.environ, {
+                "OPENREPLAY_BASE_URL": "https://openreplay.example.com/v2/api",
+                "OPENREPLAY_API_KEY": "test-organization-key",
+                "OPENREPLAY_PORTAL_PROJECT_KEY": "test-portal-project",
+            }):
+                configured = Settings(_env_file=None)
+                self.assertEqual(str(configured.openreplay_base_url), "https://openreplay.example.com/v2/api")
+                self.assertEqual(configured.openreplay_api_key.get_secret_value(), "test-organization-key")
+                self.assertNotIn("test-organization-key", repr(configured))
+                self.assertEqual(configured.openreplay_portal_project_key, "test-portal-project")
+
+            with self.assertRaises(ValidationError):
+                Settings(_env_file=None, openreplay_base_url="not-a-url")
+
     async def test_authentication_and_management(self):
         from app.auth import create_access_token
 

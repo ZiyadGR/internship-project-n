@@ -1,4 +1,4 @@
-from pydantic import Field, SecretStr
+from pydantic import AnyHttpUrl, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Literal
 
@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=30, gt=0)
     cookie_secure: bool = True
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+
+    # Optional until the OpenReplay instance has been configured.
+    openreplay_base_url: AnyHttpUrl | None = None
+    openreplay_api_key: SecretStr | None = Field(default=None, min_length=1)
+    openreplay_portal_project_key: str | None = Field(default=None, min_length=1)
 
 # Loaded from .env file
 settings = Settings() # type: ignore[call-arg] 
