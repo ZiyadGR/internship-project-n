@@ -30,7 +30,10 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler) # typ
 async def origin_check(request: Request, call_next):
     if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
         origin = request.headers.get("origin")
-        if origin and origin not in settings.cors_origins_list:
+        # The browser's same-origin Swagger UI must work even when the CORS
+        # allowlist is reserved for separately hosted frontends.
+        same_origin = f"{request.url.scheme}://{request.url.netloc}"
+        if origin and origin != same_origin and origin not in settings.cors_origins_list:
             return JSONResponse({"detail": "Origin not allowed"}, status_code=403)
     return await call_next(request)
 

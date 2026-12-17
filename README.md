@@ -1,3 +1,56 @@
+# Model Marketplace — backend
+
+## Run locally
+
+Use Python 3.12 (tested), then run these commands from `backend/`:
+
+```sh
+python -m venv .venv
+```
+
+Activate the environment (`.venv\Scripts\activate` on Windows or
+`source .venv/bin/activate` on macOS/Linux), then:
+
+```sh
+python -m pip install -r requirements.txt
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Copy `backend/.env.example` to `backend/.env` and replace `SECRET_KEY` with
+your generated secret. Keep `.env` private. The example enables HTTP cookies
+for local testing only; use secure cookies and HTTPS in deployment.
+Existing secrets shorter than 32 characters must be replaced (doing so
+invalidates old JWTs).
+
+```sh
+uvicorn app.main:app --reload
+```
+
+Open http://127.0.0.1:8000/docs. Create a user via `POST /api/users/signup`,
+then log in using `POST /api/users/token` (the `username` form field is the
+email address). It sets an HttpOnly cookie, which the browser will send on
+subsequent requests. The endpoint returns the user profile, not a bearer token.
+The first administrator is still promoted manually in the local database.
+
+### Existing database
+
+Before upgrading, back up `backend/app/database.db` if you already have data.
+On startup, the backend adds the new `department` column to older SQLite
+databases if it is missing. Existing users receive `Unspecified` as a
+placeholder, and all existing rows and access assignments are kept.
+New registrations require a department.
+
+### Run automated tests
+
+From `backend/`, run:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+```
+
+The tests create temporary SQLite databases; they do not touch your real database.
+
 ## Deployment note: client IP and rate limiting
 
 The login and signup rate limits use the client's IP address

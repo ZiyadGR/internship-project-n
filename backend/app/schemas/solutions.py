@@ -1,6 +1,9 @@
-from pydantic import BaseModel, Field, ConfigDict, AnyHttpUrl
+from pydantic import BaseModel, Field, ConfigDict, AnyHttpUrl, UrlConstraints
 from datetime import datetime
 from uuid import UUID
+from typing import Annotated
+
+SolutionUrl = Annotated[AnyHttpUrl, UrlConstraints(max_length=2048)]
 
 
 
@@ -11,7 +14,7 @@ class SolutionBase(BaseModel):
 
 # Server sends
 class CreateSolution(SolutionBase):
-    url: AnyHttpUrl
+    url: SolutionUrl
     description: str = Field(min_length=1, max_length=2048)
 
 
@@ -19,8 +22,8 @@ class CreateSolution(SolutionBase):
 # 
 class UpdateSolution(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=50)
-    url: AnyHttpUrl | None = None
-    title: str | None = Field(default=None, min_length=1, max_length=2048)
+    url: SolutionUrl | None = None
+    description: str | None = Field(default=None, min_length=1, max_length=2048)
 
 
 

@@ -20,7 +20,7 @@ class User(Base):
     fullname: Mapped[str] = mapped_column(String(50), nullable=False)
     email: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     nickname: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
-    department: Mapped[str] = mapped_column(String(25), nullable=False)
+    department: Mapped[str] = mapped_column(String(100), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(200), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     role: Mapped[str] = mapped_column(String(20), default=UserRole.DEFAULT, nullable=False)

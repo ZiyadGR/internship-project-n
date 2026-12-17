@@ -8,7 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func, select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
-from solutions import SolutionResponse
+from app.schemas.solutions import SolutionResponse
+from starlette.concurrency import run_in_threadpool
 from app.database import models
 from app.dependencies import get_current_user, require_admin
 from app.auth import hash_password, verify_password, create_access_token
@@ -73,7 +74,7 @@ async def create_user(request: Request, user: UserCreate, db: Annotated[AsyncSes
         email=user.email.lower(),
         department=user.department,
         nickname=await generate_nickname(db, user.fullname),
-        password_hash=hash_password(user.password)
+        password_hash=await run_in_threadpool(hash_password, user.password)
     )
 
     db.add(new_user)
@@ -102,7 +103,7 @@ async def login(request: Request, response: Response ,form_data: Annotated[OAuth
 
     user = result.scalar_one_or_none()
 
-    if user is None or not verify_password(form_data.password, user.password_hash):
+    if user is None or not await run_in_threadpool(verify_password, form_data.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password"

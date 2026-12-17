@@ -1,14 +1,23 @@
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, status, Request
+from fastapi import Depends, HTTPException, status
+from fastapi.security import APIKeyCookie, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import models
-from app.auth import verify_access_token, oauth2_scheme
+from app.auth import verify_access_token
 from app.database.db import get_async_session
 from uuid import UUID
 
-async def get_current_user(request: Request, token: Annotated[str, Depends(oauth2_scheme)], db: Annotated[AsyncSession, Depends(get_async_session)]):
+cookie_scheme = APIKeyCookie(name="access_token", auto_error=False)
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+async def get_current_user(
+    cookie_token: Annotated[str | None, Depends(cookie_scheme)],
+    bearer: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    db: Annotated[AsyncSession, Depends(get_async_session)],
+):
     
     credentials_error = HTTPException(
     status_code=status.HTTP_401_UNAUTHORIZED,
@@ -16,7 +25,7 @@ async def get_current_user(request: Request, token: Annotated[str, Depends(oauth
     headers={"WWW-Authenticate": "Bearer"}
     )
 
-    token = request.cookies.get("access_token") or token
+    token = cookie_token or (bearer.credentials if bearer is not None else None)
     if token is None:
         raise credentials_error
     

@@ -30,16 +30,6 @@ async def get_solutions(db: Annotated[AsyncSession, Depends(get_async_session)],
 
 
 
-# To retrieve all solution access assignements
-@router_solutions.get("/access", response_model=list[AccessResponse], status_code=status.HTTP_200_OK)
-async def get_assignments_access(db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
-    result = await db.execute(select(models.UserSolutionAccess))
-    solutions = result.scalars().all()
-    return solutions
-
-
-
-
 # Admin only. Creates a new solution (title, url, description).
 # Refuses if a solution with the same url already exists.
 @router_solutions.post("/", response_model=SolutionResponse, status_code=status.HTTP_201_CREATED)
@@ -102,7 +92,7 @@ async def grant_access(data: AccessCreate, db: Annotated[AsyncSession, Depends(g
         await db.commit()
     except IntegrityError:
         await db.rollback()
-        raise HTTPException(status_code=409, detail="Could not grant access due to a database contraint conflict")
+        raise HTTPException(status_code=409, detail="Could not grant access due to a database constraint conflict")
     
     await db.refresh(granted_access)
 
@@ -110,7 +100,7 @@ async def grant_access(data: AccessCreate, db: Annotated[AsyncSession, Depends(g
 
 
 
-# Returns only the solutions that the logged-in user was given.
+# Returns assigned solutions for employees and the full catalogue for super admins.
 @router_solutions.get("/mine", response_model=list[SolutionResponse], status_code=status.HTTP_200_OK)
 async def user_access_solutions(db: Annotated[AsyncSession, Depends(get_async_session)], current_user: Annotated[models.User, Depends(get_current_user)]):
     if current_user.role == models.UserRole.SUPER_ADMIN:
@@ -163,7 +153,7 @@ async def edit_solution(solution_id: UUID, data: UpdateSolution, db: Annotated[A
 
 
 # Delete solution
-@router_solutions.delete("/{solution_id}", status_code=status.HTTP_200_OK)
+@router_solutions.delete("/{solution_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_solution(solution_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], _admin: Annotated[models.User, Depends(require_admin)]):
     
     result = await db.get(models.Solution, solution_id)

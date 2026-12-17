@@ -1,5 +1,5 @@
 // Shows a small message when a button with data-toast is clicked.
-// Every action button also has data-track="..." so a tracker can detect it.
+// Demo interactions only; no tracking events are transmitted yet.
 const toast = document.getElementById("toast");
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-toast]");
