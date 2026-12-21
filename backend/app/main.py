@@ -5,10 +5,12 @@ from app.database.db import engine, init_db
 from app.schemas.config import settings
 from app.routers.users import router_users
 from app.routers.solutions import router_solutions
+from app.routers.audit_events import router_audit_events
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from app.limiter import limiter
+from uuid import uuid4
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -48,6 +50,15 @@ app.add_middleware(
     
 )
 
+@app.middleware("http")
+async def add_request_id(request: Request, call_next):
+    request_id = uuid4()
+    request.state.request_id = request_id
 
-app.include_router(router_users, prefix="/api/users")
-app.include_router(router_solutions, prefix="/api/solutions")
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = str(request_id)
+    return response
+
+app.include_router(router_users, prefix="/api/users", tags=["User"])
+app.include_router(router_solutions, prefix="/api/solutions", tags=["Solution"])
+app.include_router(router_audit_events, prefix="/api/admin", tags=["Audit"])

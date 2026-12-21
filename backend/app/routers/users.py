@@ -4,19 +4,23 @@ import unicodedata
 from typing import Annotated
 from uuid import UUID
 from app.limiter import limiter
+from app.audit_writer import write_audit_event
+from app.events import EventName
+from app.database import models
+from app.dependencies import get_current_user, require_admin
+from app.auth import hash_password, verify_password, create_access_token, verify_access_token
+from app.database.db import get_async_session
+from app.schemas.users import UserCreate, UserResponse, UpdateRole, UpdateProfile
+from app.schemas.config import settings
 from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func, select, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.schemas.solutions import SolutionResponse
-from starlette.concurrency import run_in_threadpool
-from app.database import models
-from app.dependencies import get_current_user, require_admin
-from app.auth import hash_password, verify_password, create_access_token
-from app.database.db import get_async_session
-from app.schemas.users import UserCreate, UserResponse, UpdateRole, UpdateProfile
-from app.schemas.config import settings
 from sqlalchemy.exc import IntegrityError
+from starlette.concurrency import run_in_threadpool
+
+
 
 def slugify_name(fullname: str) -> str:
     text = unicodedata.normalize("NFKD", fullname)
@@ -67,7 +71,14 @@ async def create_user(request: Request, user: UserCreate, db: Annotated[AsyncSes
         select(models.User).where(func.lower(models.User.email) == user.email.lower())
     )
     if result.scalar_one_or_none():
+        await write_audit_event(
+            event_name=EventName.AUTH_SIGNUP,
+            result="failure",
+            request_id=request.state.request_id,
+            error_code="email_already_registered",
+        )
         raise HTTPException(status_code=400, detail="Email already registered")
+
 
     new_user = models.User(
         fullname=user.fullname,
@@ -80,13 +91,29 @@ async def create_user(request: Request, user: UserCreate, db: Annotated[AsyncSes
     db.add(new_user)
     try:
         await db.commit()
+
     except IntegrityError:
         await db.rollback()
+        await write_audit_event(
+            event_name=EventName.AUTH_SIGNUP,
+            result="failure",
+            request_id=request.state.request_id,
+            error_code="email_or_nickname_conflict",
+        )
         raise HTTPException(
             status_code=409,
             detail="Email or nickname already taken, please try again"
         )
+
     await db.refresh(new_user)
+
+    await write_audit_event(
+        event_name=EventName.AUTH_SIGNUP,
+        result="success",
+        request_id=request.state.request_id,
+        actor_user_id=new_user.id,
+        actor_role=new_user.role,
+    )
 
     return new_user
 
@@ -104,6 +131,16 @@ async def login(request: Request, response: Response ,form_data: Annotated[OAuth
     user = result.scalar_one_or_none()
 
     if user is None or not await run_in_threadpool(verify_password, form_data.password, user.password_hash):
+        
+        await write_audit_event(
+            event_name=EventName.AUTH_LOGIN,
+            result="failure",
+            request_id=request.state.request_id,
+            error_code="invalid_credentials",
+            ip_address=request.client.host if request.client else None,
+        )
+        
+        
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password"
@@ -121,13 +158,34 @@ async def login(request: Request, response: Response ,form_data: Annotated[OAuth
         path="/"
     )
 
+    await write_audit_event(
+        event_name=EventName.AUTH_LOGIN,
+        result="success",
+        request_id=request.state.request_id,
+        actor_user_id=user.id,
+        actor_role=user.role
+    )
+
     return user
 
 
 
 # User log out 
 @router_users.post("/logout")
-async def logout(response: Response):
+async def logout(request: Request, response: Response):
+    token = request.cookies.get("access_token")
+    subject = verify_access_token(token) if token else None
+
+    actor_user_id = None
+
+    if subject:
+        try:
+            actor_user_id = UUID(subject)
+
+        except ValueError:
+            pass
+
+
     response.delete_cookie(
         key="access_token",
         httponly=True,
@@ -135,6 +193,14 @@ async def logout(response: Response):
         samesite=settings.cookie_samesite,
         path="/",
     )
+
+    await write_audit_event(
+        event_name=EventName.AUTH_LOGOUT,
+        result="success",
+        request_id=request.state.request_id,
+        actor_user_id=actor_user_id
+    )
+    
     return {"message": "Logged out"}
 
 
@@ -181,7 +247,7 @@ async def get_user_solution(user_id: UUID, db: Annotated[AsyncSession, Depends(g
 
 # Admin only. Update user role to either Default or super_admin
 @router_users.patch("/{user_id}/role", response_model=UserResponse, status_code=status.HTTP_200_OK)
-async def update_role(user_id: UUID, data: UpdateRole, db: Annotated[AsyncSession, Depends(get_async_session)], admin: Annotated[models.User, Depends(require_admin)]):
+async def update_role(user_id: UUID, request: Request, data: UpdateRole, db: Annotated[AsyncSession, Depends(get_async_session)], admin: Annotated[models.User, Depends(require_admin)]):
     user = await db.get(models.User, user_id)
 
     if user is None:
@@ -190,20 +256,46 @@ async def update_role(user_id: UUID, data: UpdateRole, db: Annotated[AsyncSessio
     if user.id == admin.id:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot change your own role")
 
+    old_role = user.role
     user.role = data.role
+
     await db.commit()
     await db.refresh(user)
+
+    if old_role != user.role:
+        await write_audit_event(
+            event_name=EventName.USER_ROLE_CHANGED,
+            result="success",
+            request_id=request.state.request_id,
+            actor_user_id=admin.id,
+            actor_role=admin.role,
+            target_type="user",
+            target_id=user.id,
+            details={
+                "old_role": old_role,
+                "new_role": user.role,
+            },
+        )
+
     return user
 
 
 
 @router_users.patch("/me", response_model=UserResponse, status_code=status.HTTP_200_OK)
 async def update_profile(
+    request: Request,
     data: UpdateProfile,
     db: Annotated[AsyncSession, Depends(get_async_session)],
-    current_user: Annotated[models.User, Depends(get_current_user)],
+    current_user: Annotated[models.User, Depends(get_current_user)]
 ):
+    actor_user_id = current_user.id
+    actor_role = current_user.role
     changes = data.model_dump(exclude_unset=True)
+    changed_fields = [
+        field for field, value in changes.items()
+        if getattr(current_user, field) != value
+    ]
+
     for field, value in changes.items():
         setattr(current_user, field, value)
 
@@ -213,15 +305,36 @@ async def update_profile(
         await db.rollback()
         if "nickname" not in changes:
             raise
+
+        await write_audit_event(
+            event_name=EventName.USER_PROFILE_UPDATED,
+            result="failure",
+            request_id=request.state.request_id,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
+            error_code="nickname_conflict",
+            details={"fields": changed_fields}
+        )
         raise HTTPException(status_code=409, detail="That nickname is already in use.")
 
     await db.refresh(current_user)
+
+    if changed_fields:
+        await write_audit_event(
+            event_name=EventName.USER_PROFILE_UPDATED,
+            result="success",
+            request_id=request.state.request_id,
+            actor_user_id=actor_user_id,
+            actor_role=actor_role,
+            details={"fields": changed_fields}
+        )
+
     return current_user
 
 
 # Admin only. Delete user from database
 @router_users.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(user_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], admin: Annotated[models.User, Depends(require_admin)]):
+async def delete_user(request: Request, user_id: UUID, db: Annotated[AsyncSession, Depends(get_async_session)], admin: Annotated[models.User, Depends(require_admin)]):
     if user_id == admin.id:
         raise HTTPException(status_code=400, detail="You cannot delete your own account")
 
@@ -232,5 +345,16 @@ async def delete_user(user_id: UUID, db: Annotated[AsyncSession, Depends(get_asy
     await db.execute(
         delete(models.UserSolutionAccess).where(models.UserSolutionAccess.user_id == user_id)
     )
+    
     await db.delete(user)
     await db.commit()
+    
+    await write_audit_event(
+        event_name=EventName.USER_DELETED,
+        result="success",
+        request_id=request.state.request_id,
+        actor_user_id=admin.id,
+        actor_role=admin.role,
+        target_type="user",
+        target_id=user_id,
+    )
