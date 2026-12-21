@@ -198,12 +198,24 @@ async def update_role(user_id: UUID, data: UpdateRole, db: Annotated[AsyncSessio
 
 
 @router_users.patch("/me", response_model=UserResponse, status_code=status.HTTP_200_OK)
-async def update_profile(data: UpdateProfile, db: Annotated[AsyncSession, Depends(get_async_session)], current_user: Annotated[models.User, Depends(get_current_user)]):
-    current_user.fullname = data.fullname
+async def update_profile(
+    data: UpdateProfile,
+    db: Annotated[AsyncSession, Depends(get_async_session)],
+    current_user: Annotated[models.User, Depends(get_current_user)],
+):
+    changes = data.model_dump(exclude_unset=True)
+    for field, value in changes.items():
+        setattr(current_user, field, value)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        if "nickname" not in changes:
+            raise
+        raise HTTPException(status_code=409, detail="That nickname is already in use.")
+
     await db.refresh(current_user)
-
     return current_user
 
 

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, Field 
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from datetime import datetime
 from uuid import UUID
 from typing import Literal
@@ -52,7 +52,18 @@ class UpdateRole(BaseModel):
 
 
 class UpdateProfile(BaseModel):
-    fullname: str = Field(min_length=1, max_length=50)
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    fullname: str | None = Field(default=None, min_length=1, max_length=50)
+    department: str | None = Field(default=None, min_length=1, max_length=100)
+    nickname: str | None = Field(default=None, min_length=1, max_length=30, pattern=r"^[a-z0-9]+(?:\.[a-z0-9]+)*$")
+
+    @field_validator("fullname", "department", "nickname")
+    @classmethod
+    def reject_null(cls, value: str | None) -> str:
+        if value is None:
+            raise ValueError("Profile fields cannot be null")
+        return value
 
 
 # Token JWT
