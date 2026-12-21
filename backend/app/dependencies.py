@@ -9,6 +9,7 @@ from app.auth import verify_access_token
 from app.database.db import get_async_session
 from app.events import EventName
 from app.audit_writer import write_audit_event
+from app.server_logging import get_route_template
 from uuid import UUID
 
 cookie_scheme = APIKeyCookie(name="access_token", auto_error=False)
@@ -47,8 +48,6 @@ async def get_current_user(cookie_token: Annotated[str | None, Depends(cookie_sc
 
 async def require_admin(request: Request, current_user: Annotated[models.User, Depends(get_current_user)]) -> models.User:
     if current_user.role != models.UserRole.SUPER_ADMIN:
-        route = request.scope.get("route")
-
         await write_audit_event(
             event_name=EventName.AUTH_ADMIN_ACCESS_DENIED,
             result="failure",
@@ -58,7 +57,7 @@ async def require_admin(request: Request, current_user: Annotated[models.User, D
             error_code="admin_required",
             details={
                 "method": request.method,
-                "route": getattr(route, "path", None),
+                "route": get_route_template(request),
             },
         )
 
