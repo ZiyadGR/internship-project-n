@@ -11,6 +11,7 @@ class EventName(str, Enum):
     AUTH_LOGIN = "auth.login"
     AUTH_LOGOUT = "auth.logout"
     AUTH_ADMIN_ACCESS_DENIED = "auth.admin_access_denied"
+    AUTH_SOLUTION_ACCESS_DENIED = "auth.solution_access_denied"
 
     USER_PROFILE_UPDATED = "user.profile_updated"
     USER_ROLE_CHANGED = "user.role_changed"

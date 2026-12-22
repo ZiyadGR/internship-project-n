@@ -181,6 +181,18 @@ async def launch_solution(request: Request, solution_id: UUID, db: Annotated[Asy
             )
         )
         if assignment_id is None:
+            # Record the blocked launch before raising the error
+            await write_audit_event(
+                event_name=EventName.AUTH_SOLUTION_ACCESS_DENIED,
+                result="failure",
+                request_id=request.state.request_id,
+                actor_user_id=current_user.id,
+                actor_role=current_user.role,
+                target_type="solution",
+                target_id=solution_id,
+                error_code="access_not_granted",
+                ip_address=request.client.host if request.client else None,
+            )
             raise HTTPException(status_code=403, detail="You do not have access to this solution")
 
     db.add(

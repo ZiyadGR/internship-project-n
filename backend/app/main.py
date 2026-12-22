@@ -29,9 +29,25 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(lifespan = lifespan)
 
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler) # type: ignore[arg-type]
 
+app.state.limiter = limiter
+
+
+def log_rate_limit(request: Request, exc: RateLimitExceeded):
+    request_logger.warning(
+        "%s",
+        json.dumps({
+            "event": "http.rate_limited",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "request_id": str(request.state.request_id),
+            "route": get_route_template(request),
+            "ip_address": request.client.host if request.client else None,
+        }),
+    )
+    return _rate_limit_exceeded_handler(request, exc)
+
+
+app.add_exception_handler(RateLimitExceeded, log_rate_limit) # type: ignore[arg-type]
 
 
 @app.middleware("http")

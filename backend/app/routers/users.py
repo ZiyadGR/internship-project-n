@@ -131,16 +131,17 @@ async def login(request: Request, response: Response ,form_data: Annotated[OAuth
     user = result.scalar_one_or_none()
 
     if user is None or not await run_in_threadpool(verify_password, form_data.password, user.password_hash):
-        
+
         await write_audit_event(
             event_name=EventName.AUTH_LOGIN,
             result="failure",
             request_id=request.state.request_id,
+            target_type="user",
+            target_id=user.id if user else None,
             error_code="invalid_credentials",
             ip_address=request.client.host if request.client else None,
         )
-        
-        
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password"
@@ -163,7 +164,8 @@ async def login(request: Request, response: Response ,form_data: Annotated[OAuth
         result="success",
         request_id=request.state.request_id,
         actor_user_id=user.id,
-        actor_role=user.role
+        actor_role=user.role,
+        ip_address=request.client.host if request.client else None,
     )
 
     return user
@@ -194,15 +196,16 @@ async def logout(request: Request, response: Response):
         path="/",
     )
 
-    await write_audit_event(
-        event_name=EventName.AUTH_LOGOUT,
-        result="success",
-        request_id=request.state.request_id,
-        actor_user_id=actor_user_id
-    )
-    
-    return {"message": "Logged out"}
+    if actor_user_id:
+        await write_audit_event(
+            event_name=EventName.AUTH_LOGOUT,
+            result="success",
+            request_id=request.state.request_id,
+            actor_user_id=actor_user_id,
+            ip_address=request.client.host if request.client else None
+        )
 
+    return {"message": "Logged out"}
 
 
 # Shows user with the id 

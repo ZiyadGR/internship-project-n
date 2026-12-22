@@ -26,7 +26,7 @@ async def list_audit_events(
     start_at: AwareDatetime | None = None,
     end_at: AwareDatetime | None = None,
     limit: int = Query(default=50, ge=1, le=100),
-    offset: int = Query(default=0, ge=0)
+    offset: int = Query(default=0, ge=0, le=1000000)
     ):
     
     if start_at is not None and end_at is not None and start_at >= end_at:
