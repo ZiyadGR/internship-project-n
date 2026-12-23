@@ -238,6 +238,11 @@ const messages: Record<MessageKey, string> = {
   viewHistory: "Voir tout l’historique",
   userHistory: "Historique",
   backToUsers: "Retour aux utilisateurs",
+  selectedCount: "Sélection : {count}",
+  selectAll: "Tout sélectionner",
+  clearSelection: "Effacer",
+  alreadyHasAccess: "Accès déjà accordé",
+  grantSelected: "Accorder l’accès ({count})",
   backToSolutions: "Retour à Mes solutions",
 };
 

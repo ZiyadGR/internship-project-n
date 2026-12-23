@@ -214,25 +214,30 @@ function Grant({
   const refresh = useRefresh();
   const { notify } = useSession();
   const [user, chooseUser] = useState(""),
-    [solution, chooseSolution] = useState("");
-  const duplicate = grants.some(
-    (a) => a.user_id === user && a.solution_id === solution,
+    [picked, setPicked] = useState<string[]>([]);
+  const granted = new Set(
+    grants.filter((a) => a.user_id === user).map((a) => a.solution_id),
+  );
+  // Drop anything this user already has, so a retry only sends what is missing
+  const selected = picked.filter(
+    (id) => !granted.has(id) && solutions.some((s) => s.id === id),
   );
   const mutation = useMutation({
     mutationFn: async () => {
-      await api.grant(user, solution);
-      track("access_granted");
-      await refresh("assignments", "assigned", "mine");
+      // One request per solution, so each grant is written to the audit log
+      for (const id of selected) {
+        await api.grant(user, id);
+        track("access_granted");
+      }
     },
+    // Also runs after an error, because some grants may already be saved
+    onSettled: () => refresh("assignments", "assigned", "mine"),
     onSuccess: () => {
       notify("accessGranted");
       close();
     },
   });
-  const disabled =
-    duplicate ||
-    !users.some((u) => u.id === user) ||
-    !solutions.some((s) => s.id === solution);
+  const disabled = !users.some((u) => u.id === user) || !selected.length;
   return (
     <Modal title={t("grantAccess")} close={close} busy={mutation.isPending}>
       {!solutions.length ? (
@@ -255,28 +260,104 @@ function Grant({
             selected={user}
             choose={chooseUser}
           />
-          <Picker
-            label={t("solution")}
-            placeholder={t("searchSolutions")}
-            entries={solutions.map((s) => ({
-              id: s.id,
-              label: s.title,
-              detail: s.url,
-            }))}
-            selected={solution}
-            choose={chooseSolution}
+          <SolutionChoices
+            solutions={solutions}
+            granted={granted}
+            selected={selected}
+            change={setPicked}
+            disabled={mutation.isPending}
           />
-          {duplicate && <p role="status">{t("duplicateAssignment")}</p>}
           <Feedback error={mutation.error} />
           <Actions
             busy={mutation.isPending}
             disabled={disabled}
-            submit={t("grantAccess")}
+            submit={
+              selected.length
+                ? t("grantSelected", { count: selected.length })
+                : t("grantAccess")
+            }
             cancel={close}
           />
         </form>
       )}
     </Modal>
+  );
+}
+
+function SolutionChoices({
+  solutions,
+  granted,
+  selected,
+  change,
+  disabled,
+}: {
+  solutions: Solution[];
+  granted: Set<string>;
+  selected: string[];
+  change: (ids: string[]) => void;
+  disabled: boolean;
+}) {
+  const { t } = useLanguage();
+  const [query, search] = useState("");
+  const shown = solutions.filter((s) => matches(query, s.title, s.url));
+  const available = shown.filter((s) => !granted.has(s.id)).map((s) => s.id);
+  return (
+    <fieldset className="picker" disabled={disabled}>
+      <legend>{t("solutions")}</legend>
+      <SearchBox
+        value={query}
+        change={search}
+        placeholder={t("searchSolutions")}
+      />
+      <div className="choice-bar">
+        <span role="status">
+          {t("selectedCount", { count: selected.length })}
+        </span>
+        <button
+          type="button"
+          className="text-btn"
+          disabled={!available.length}
+          onClick={() => change([...new Set([...selected, ...available])])}
+        >
+          {t("selectAll")}
+        </button>
+        <button
+          type="button"
+          className="text-btn"
+          disabled={!selected.length}
+          onClick={() => change([])}
+        >
+          {t("clearSelection")}
+        </button>
+      </div>
+      <div className="choice-grid" data-private>
+        {shown.map((s) => {
+          const has = granted.has(s.id);
+          return (
+            <label key={s.id} className="choice">
+              <input
+                type="checkbox"
+                checked={has || selected.includes(s.id)}
+                disabled={has}
+                onChange={(e) =>
+                  change(
+                    e.target.checked
+                      ? [...selected, s.id]
+                      : selected.filter((id) => id !== s.id),
+                  )
+                }
+              />
+              <SolutionInitials title={s.title} />
+              <span>
+                <strong>{s.title}</strong>
+                <small>{has ? t("alreadyHasAccess") : s.url}</small>
+              </span>
+            </label>
+          );
+        })}
+        {!shown.length && <p>{t("noMatches")}</p>}
+      </div>
+    </fieldset>
   );
 }
 

@@ -226,6 +226,11 @@ const messages = {
   viewHistory: "View full history",
   userHistory: "History",
   backToUsers: "Back to users",
+  selectedCount: "{count} selected",
+  selectAll: "Select all",
+  clearSelection: "Clear",
+  alreadyHasAccess: "Already has access",
+  grantSelected: "Grant access ({count})",
   backToSolutions: "Back to My Solutions",
 };
 
