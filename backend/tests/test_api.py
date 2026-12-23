@@ -28,8 +28,8 @@ class APITests(unittest.IsolatedAsyncioTestCase):
             "COOKIE_SAMESITE": "lax",
             "CORS_ORIGINS": "http://localhost:3000",
         }):
-            from app.main import app
             from app.database.db import engine
+            from app.main import app
 
         if Path(engine.url.database) != cls.db_path:
             raise RuntimeError("Tests must use the isolated SQLite database")
@@ -40,8 +40,9 @@ class APITests(unittest.IsolatedAsyncioTestCase):
         return response.json() if response.content else None
 
     def test_openreplay_settings(self):
-        from app.schemas.config import Settings
         from pydantic import ValidationError
+
+        from app.schemas.config import Settings
 
         with patch.dict(os.environ, {"SECRET_KEY": "test-only-secret-not-for-production-12345"}, clear=True):
             defaults = Settings(_env_file=None)
@@ -171,8 +172,9 @@ class APITests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("HTTPBearer", docs["components"]["securitySchemes"])
 
     async def test_existing_department_migration(self):
-        from app.database.db import ensure_department_column
         from sqlalchemy.ext.asyncio import create_async_engine
+
+        from app.database.db import ensure_department_column
 
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "legacy.db"

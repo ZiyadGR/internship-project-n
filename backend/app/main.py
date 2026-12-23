@@ -1,21 +1,23 @@
+import json
+import logging
+from contextlib import asynccontextmanager
+from datetime import UTC, datetime
+from time import perf_counter
+from uuid import uuid4
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
-from app.database.db import engine, init_db
-from app.schemas.config import settings
-from app.routers.users import router_users
-from app.routers.solutions import router_solutions
-from app.routers.audit_events import router_audit_events
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+
+from app.database.db import engine, init_db
 from app.limiter import limiter
+from app.routers.audit_events import router_audit_events
+from app.routers.solutions import router_solutions
+from app.routers.users import router_users
+from app.schemas.config import settings
 from app.server_logging import get_route_template
-from uuid import uuid4
-import json
-import logging
-from datetime import datetime, timezone
-from time import perf_counter
 
 
 @asynccontextmanager
@@ -38,7 +40,7 @@ def log_rate_limit(request: Request, exc: RateLimitExceeded):
         "%s",
         json.dumps({
             "event": "http.rate_limited",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "request_id": str(request.state.request_id),
             "route": get_route_template(request),
             "ip_address": request.client.host if request.client else None,
@@ -91,7 +93,7 @@ async def add_request_id(request: Request, call_next):
         "%s",
         json.dumps({
             "event": "http.request",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "request_id": str(request_id),
             "method": request.method,
             "route": get_route_template(request),
@@ -111,7 +113,7 @@ async def log_unexpected_error(request: Request, exc: Exception):
         "%s",
         json.dumps({
             "event": "http.unexpected_error",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "request_id": str(request_id),
             "method": request.method,
             "route": get_route_template(request),

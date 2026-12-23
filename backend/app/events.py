@@ -1,6 +1,5 @@
 from enum import Enum
 
-
 # This file exists for routes to never type event names by hand, they use EventName.SOMETHING instead.
 # The pattern is area.what_happened 
 

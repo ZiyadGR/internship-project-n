@@ -1,9 +1,9 @@
-import jwt
-from pwdlib import PasswordHash
-from app.schemas.config import settings
 from datetime import UTC, datetime, timedelta
 
+import jwt
+from pwdlib import PasswordHash
 
+from app.schemas.config import settings
 
 password_hash = PasswordHash.recommended()
 

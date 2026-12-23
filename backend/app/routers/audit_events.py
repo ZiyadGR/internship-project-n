@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import UTC
 from typing import Annotated
 from uuid import UUID
 
@@ -60,10 +60,10 @@ async def list_audit_events(
         )
 
     if start_at is not None:
-        filters.append(event.timestamp >= start_at.astimezone(timezone.utc))
+        filters.append(event.timestamp >= start_at.astimezone(UTC))
 
     if end_at is not None:
-        filters.append(event.timestamp < end_at.astimezone(timezone.utc))
+        filters.append(event.timestamp < end_at.astimezone(UTC))
 
     total = await db.scalar(select(func.count()).select_from(event).where(*filters))
 

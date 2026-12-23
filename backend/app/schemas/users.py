@@ -1,9 +1,15 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 from datetime import datetime
-from uuid import UUID
 from typing import Annotated, Literal
+from uuid import UUID
 
-
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+    field_validator,
+)
 
 # Strips spaces first, so "   " is refused
 FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]

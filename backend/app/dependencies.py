@@ -1,16 +1,17 @@
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import Depends, HTTPException, status, Request
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import APIKeyCookie, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.database import models
+
+from app.audit_writer import write_audit_event
 from app.auth import verify_access_token
+from app.database import models
 from app.database.db import get_async_session
 from app.events import EventName
-from app.audit_writer import write_audit_event
 from app.server_logging import get_route_template
-from uuid import UUID
 
 cookie_scheme = APIKeyCookie(name="access_token", auto_error=False)
 bearer_scheme = HTTPBearer(auto_error=False)

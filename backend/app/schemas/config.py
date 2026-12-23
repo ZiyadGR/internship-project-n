@@ -1,6 +1,8 @@
+from typing import Literal
+
 from pydantic import AnyHttpUrl, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import Literal
+
 
 class Settings(BaseSettings):
 # Settings inherit from pydantic base settings and settingsConfigDict tells it should load from .env file for storing sensitives informations 

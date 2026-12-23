@@ -1,16 +1,18 @@
 from typing import Annotated
 from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select, delete, func
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.audit_writer import write_audit_event
 from app.database import models
 from app.database.db import get_async_session
-from app.schemas.solutions import SolutionResponse, CreateSolution, UpdateSolution
-from app.schemas.access import AccessCreate, AccessResponse
-from app.dependencies import require_admin, get_current_user
-from sqlalchemy.exc import IntegrityError
-from app.audit_writer import write_audit_event
+from app.dependencies import get_current_user, require_admin
 from app.events import EventName
+from app.schemas.access import AccessCreate, AccessResponse
+from app.schemas.solutions import CreateSolution, SolutionResponse, UpdateSolution
 
 router_solutions = APIRouter()
 

@@ -1,6 +1,6 @@
 import uvicorn
-from app.server_logging import UVICORN_LOG_CONFIG
 
+from app.server_logging import UVICORN_LOG_CONFIG
 
 if __name__ == "__main__":
     uvicorn.run(

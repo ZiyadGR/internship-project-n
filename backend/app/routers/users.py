@@ -1,25 +1,30 @@
 import re
 import unicodedata
-
 from typing import Annotated
 from uuid import UUID
-from app.limiter import limiter
-from app.audit_writer import write_audit_event
-from app.events import EventName
-from app.database import models
-from app.dependencies import get_current_user, require_admin
-from app.auth import hash_password, verify_password, create_access_token, verify_access_token
-from app.database.db import get_async_session
-from app.schemas.users import UserCreate, UserResponse, UpdateRole, UpdateProfile
-from app.schemas.config import settings
-from fastapi import APIRouter, Depends, HTTPException, status, Response, Request
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy import func, select, delete
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.schemas.solutions import SolutionResponse
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
+from app.audit_writer import write_audit_event
+from app.auth import (
+    create_access_token,
+    hash_password,
+    verify_access_token,
+    verify_password,
+)
+from app.database import models
+from app.database.db import get_async_session
+from app.dependencies import get_current_user, require_admin
+from app.events import EventName
+from app.limiter import limiter
+from app.schemas.config import settings
+from app.schemas.solutions import SolutionResponse
+from app.schemas.users import UpdateProfile, UpdateRole, UserCreate, UserResponse
 
 
 def slugify_name(fullname: str) -> str:
