@@ -248,10 +248,19 @@ export function Select({
     </div>
   );
 }
-export function SortSelect({ value, change }: { value: Sort; change: (v: Sort) => void }) {
+export function SortSelect({
+  value,
+  change,
+  usage = false,
+}: {
+  value: Sort;
+  change: (v: Sort) => void;
+  usage?: boolean;
+}) {
   const { t } = useLanguage();
   return (
     <Select label={t("sortBy")} sort value={value} onChange={(e) => change(e.target.value as Sort)}>
+      {usage && <option value="used">{t("sortUsed")}</option>}
       <option value="az">{t("sortAZ")}</option>
       <option value="za">{t("sortZA")}</option>
       <option value="newest">{t("sortNewest")}</option>

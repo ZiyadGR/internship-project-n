@@ -117,7 +117,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {logoutError != null && (
         <div className="toast error" role="alert" data-private>
           {t(errorKey(logoutError))}
-          <button className="icon" onClick={() => setLogoutError("")} aria-label={t("dismiss")}>
+          <button className="icon" onClick={() => setLogoutError(null)} aria-label={t("dismiss")}>
             <X />
           </button>
         </div>

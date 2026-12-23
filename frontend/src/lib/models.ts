@@ -52,7 +52,7 @@ export const registerSchema = loginSchema
   .extend({
     fullname: fullName,
     department,
-    password: z.string().min(8, "shortPassword"),
+    password: z.string().min(8, "shortPassword").max(128, "maxLength:128"),
     confirmation: z.string().min(1, "confirmRequired"),
   })
   .refine((v) => v.password === v.confirmation, {
@@ -78,7 +78,7 @@ export const formatDate = (date: string, locale: Locale) =>
   }).format(new Date(date));
 export const matches = (search: string, ...fields: (string | null | undefined)[]) =>
   fields.some((f) => f?.toLowerCase().includes(search.trim().toLowerCase()));
-export type Sort = "az" | "za" | "newest" | "oldest";
+export type Sort = "used" | "az" | "za" | "newest" | "oldest";
 export function sorted<T extends { created_at: string }>(
   items: T[],
   sort: Sort,

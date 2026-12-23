@@ -1,12 +1,17 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
 from datetime import datetime
 from uuid import UUID
-from typing import Literal
+from typing import Annotated, Literal
 
+
+
+# Strips spaces first, so "   " is refused
+FullName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)]
+Department = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
 class UserBase(BaseModel):
-    fullname: str = Field(min_length=1, max_length=50)
+    fullname: FullName
     email: EmailStr = Field(max_length=120)
 
 
@@ -20,8 +25,8 @@ class UserLogin(BaseModel):
 
 # Signup Request
 class UserCreate(UserBase):
-    department: str = Field(min_length=1, max_length=100)
-    password: str = Field(min_length=8)
+    department: Department
+    password: str = Field(min_length=8, max_length=128)
 
 
 

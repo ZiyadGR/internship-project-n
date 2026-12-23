@@ -8,6 +8,7 @@ const messages: Record<MessageKey, string> = {
   showPassword: "Afficher le mot de passe",
   clearSearch: "Effacer la recherche",
   sortBy: "Trier par",
+  sortUsed: "Les plus utilisées",
   sortAZ: "Nom de A à Z",
   sortZA: "Nom de Z à A",
   sortNewest: "Les plus récents",

@@ -6,6 +6,7 @@ const messages = {
   showPassword: "Show password",
   clearSearch: "Clear search",
   sortBy: "Sort by",
+  sortUsed: "Most used",
   sortAZ: "Name A–Z",
   sortZA: "Name Z–A",
   sortNewest: "Newest first",

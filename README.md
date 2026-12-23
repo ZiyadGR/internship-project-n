@@ -1,5 +1,7 @@
 # Model Marketplace — backend
 
+Frontend setup: see [frontend/README.md](frontend/README.md).
+
 ## Run locally
 
 Use Python 3.12 (tested), then run these commands from `backend/`:
@@ -54,7 +56,7 @@ New registrations require a department.
 From `backend/`, run:
 
 ```sh
-python -m pip install -r requirements-dev.txt
+python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 

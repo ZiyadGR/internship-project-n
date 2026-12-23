@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ArrowUpRight, Info, LayoutGrid, List } from "lucide-react";
 import { formatDate, matches, sorted, validDestination, type Solution, type Sort } from "@/lib/models";
 import { useCollection, useRefresh } from "@/lib/queries";
-import { api } from "@/lib/api";import { track } from "@/lib/replay";
+import { api } from "@/lib/api";
+import { track } from "@/lib/replay";
 import { SolutionInitials } from "@/components/identity";
 import { useUser } from "@/components/session";
 import { Empty, Loading, Modal, SearchBox, SortSelect } from "@/components/ui";
@@ -33,16 +34,13 @@ export default function Catalog() {
   const user = useUser();
   const mine = useCollection("mine");
   const [query, search] = useState("");
-  const [order, sort] = useState<Sort>("az");
+  const [order, sort] = useState<Sort>("used");
   const [list, setList] = useState(false);
   const [selected, show] = useState<string | null>(null);
   const selection = mine.data?.find((s) => s.id === selected);
-  const results = sorted(
-    (mine.data ?? []).filter((s) => matches(query, s.title, s.description)),
-    order,
-    (s) => s.title,
-    locale,
-  );
+  const found = (mine.data ?? []).filter((s) => matches(query, s.title, s.description));
+  // "used" keeps the order sent by the backend
+  const results = order === "used" ? found : sorted(found, order, (s) => s.title, locale);
   return (
     <>
       <section className="welcome">
@@ -56,7 +54,7 @@ export default function Catalog() {
           {t("mySolutions")} {mine.data && <span className="count">{results.length}</span>}
         </h2>
         <SearchBox value={query} change={search} placeholder={t("searchSolutions")} />
-        <SortSelect value={order} change={sort} />
+        <SortSelect value={order} change={sort} usage />
         <div className="view" role="group" aria-label={t("view")}>
           <button
             className="icon"
