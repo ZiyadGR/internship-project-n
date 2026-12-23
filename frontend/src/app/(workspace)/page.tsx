@@ -3,14 +3,15 @@ import { useLanguage } from "@/components/language";
 import { useState } from "react";
 import { ArrowUpRight, Info, LayoutGrid, List } from "lucide-react";
 import { formatDate, matches, sorted, validDestination, type Solution, type Sort } from "@/lib/models";
-import { useCollection } from "@/lib/queries";
-import { track } from "@/lib/replay";
+import { useCollection, useRefresh } from "@/lib/queries";
+import { api } from "@/lib/api";import { track } from "@/lib/replay";
 import { SolutionInitials } from "@/components/identity";
 import { useUser } from "@/components/session";
 import { Empty, Loading, Modal, SearchBox, SortSelect } from "@/components/ui";
 
 function Launch({ solution }: { solution: Solution }) {
   const { t } = useLanguage();
+  const refresh = useRefresh();
   if (!validDestination(solution.url)) return <span className="error">{t("invalidDestination")}</span>;
   return (
     <button
@@ -18,6 +19,7 @@ function Launch({ solution }: { solution: Solution }) {
       onClick={() => {
         window.open(solution.url, "_blank", "noopener,noreferrer");
         track("solution_opened");
+        void api.launch(solution.id).catch(() => {}).finally(() => refresh("mine"));
       }}
     >
       {t("launch")}

@@ -64,7 +64,7 @@ type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: object; si
 async function request<T>(
   operation: string,
   path: string,
-  { method = "GET", body, signal }: Options = {},
+  { method = "GET", body, signal }: Options = {}
 ): Promise<T> {
   try {
     const form = body instanceof URLSearchParams;
@@ -132,7 +132,9 @@ export const api = {
   update: (id: string, data: Partial<SolutionInput>) =>
     request<Solution>("edit_solution", solutions + "/" + id, { method: "PATCH", body: data }),
   deleteSolution: (id: string) =>
-    request<void>("delete_solution", solutions + "/" + id, { method: "DELETE" }),
+  request<void>("delete_solution", solutions + "/" + id, { method: "DELETE" }),
+  launch: (id: string) =>
+  request<void>("launch", solutions + "/" + id + "/launch", { method: "POST" }),
   assignments: (signal: AbortSignal) => request<Assignment[]>("assignments", access, { signal }),
   grant: (user_id: string, solution_id: string) =>
     request<Assignment>("grant", access, { method: "POST", body: { user_id, solution_id } }),
