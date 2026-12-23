@@ -105,6 +105,8 @@ export async function startReplay(owner: string, fresh: boolean) {
       return;
     }
     session.ready = true;
+    sdk.setUserID(owner);
+    track(fresh ? "login_success" : "session_restored");
     track(fresh ? "login_success" : "session_restored");
     for (const [name, details] of session.queue) track(name, details);
     session.queue = [];
