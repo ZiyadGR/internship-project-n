@@ -42,7 +42,12 @@ export function Confirm({
       >
         <p data-private>{description}</p>
         <Feedback error={mutation.error} />
-        <Actions cancel={close} busy={mutation.isPending} submit={action} danger={danger} />
+        <Actions
+          cancel={close}
+          busy={mutation.isPending}
+          submit={action}
+          danger={danger}
+        />
       </form>
     </Modal>
   );

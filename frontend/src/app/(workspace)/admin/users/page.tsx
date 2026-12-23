@@ -4,7 +4,15 @@ import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { formatDate, sorted, matches, type Sort } from "@/lib/models";
 import { useCollection } from "@/lib/queries";
-import { Heading, Loading, SearchBox, SortSelect, Select, usePagination, Empty } from "@/components/ui";
+import {
+  Heading,
+  Loading,
+  SearchBox,
+  SortSelect,
+  Select,
+  usePagination,
+  Empty,
+} from "@/components/ui";
 import { Person, RoleLabel } from "@/components/identity";
 import { UserDrawer } from "@/components/user-drawer";
 
@@ -26,7 +34,9 @@ export default function Users() {
       (!department || u.department === department) &&
       matches(query, u.fullname, u.email, u.nickname),
   );
-  const { rows, first, footer } = usePagination(sorted(filtered, order, (u) => u.fullname, locale));
+  const { rows, first, footer } = usePagination(
+    sorted(filtered, order, (u) => u.fullname, locale),
+  );
   return (
     <>
       <Heading title={t("users")} subtitle={t("usersSubtitle")} />
@@ -104,7 +114,10 @@ export default function Users() {
               {rows.map((u) => (
                 <tr key={u.id}>
                   <td>
-                    <button className="person-button" onClick={() => open(u.id)}>
+                    <button
+                      className="person-button"
+                      onClick={() => open(u.id)}
+                    >
                       <Person user={u} />
                     </button>
                   </td>
@@ -114,9 +127,15 @@ export default function Users() {
                   <td data-label={t("role")}>
                     <RoleLabel role={u.role} />
                   </td>
-                  <td data-label={t("joined")}>{formatDate(u.created_at, locale)}</td>
+                  <td data-label={t("joined")}>
+                    {formatDate(u.created_at, locale)}
+                  </td>
                   <td>
-                    <button className="icon" onClick={() => open(u.id)} aria-label={t("userDetails")}>
+                    <button
+                      className="icon"
+                      onClick={() => open(u.id)}
+                      aria-label={t("userDetails")}
+                    >
                       <ChevronRight />
                     </button>
                   </td>

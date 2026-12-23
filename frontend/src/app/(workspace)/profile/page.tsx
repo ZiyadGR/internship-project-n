@@ -9,7 +9,14 @@ import { profileSchema, type ProfileInput } from "@/lib/models";
 import { api } from "@/lib/api";
 import { useRefresh } from "@/lib/queries";
 import { Avatar, Details } from "@/components/identity";
-import { Actions, Field, Feedback, formError, Heading, Modal } from "@/components/ui";
+import {
+  Actions,
+  Field,
+  Feedback,
+  formError,
+  Heading,
+  Modal,
+} from "@/components/ui";
 import { useSession, useUser } from "@/components/session";
 export default function Profile() {
   const { t } = useLanguage();
@@ -70,7 +77,11 @@ function EditProfile({ close }: { close: () => void }) {
           try {
             const profile = await api.profile(changes);
 
-            if (client.getQueryData<{ id: string }>(["session"])?.id !== profile.id) return;
+            if (
+              client.getQueryData<{ id: string }>(["session"])?.id !==
+              profile.id
+            )
+              return;
             client.setQueryData(["session"], profile);
             void refresh("users", "user");
             notify("profileSaved");
@@ -80,11 +91,28 @@ function EditProfile({ close }: { close: () => void }) {
           }
         })}
       >
-        <Field label={t("fullName")} {...register("fullname")} error={errors.fullname?.message} />
-        <Field label={t("department")} {...register("department")} error={errors.department?.message} />
-        <Field label={t("nickname")} {...register("nickname")} error={errors.nickname?.message} />
+        <Field
+          label={t("fullName")}
+          {...register("fullname")}
+          error={errors.fullname?.message}
+        />
+        <Field
+          label={t("department")}
+          {...register("department")}
+          error={errors.department?.message}
+        />
+        <Field
+          label={t("nickname")}
+          {...register("nickname")}
+          error={errors.nickname?.message}
+        />
         <Feedback error={errors.root?.message} />
-        <Actions busy={isSubmitting} disabled={!isDirty} submit={t("save")} cancel={close} />
+        <Actions
+          busy={isSubmitting}
+          disabled={!isDirty}
+          submit={t("save")}
+          cancel={close}
+        />
       </form>
     </Modal>
   );

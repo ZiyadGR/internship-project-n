@@ -58,7 +58,8 @@ const messages: Record<MessageKey, string> = {
   employee: "Employé",
   superAdmin: "Super administrateur",
   editProfile: "Modifier le profil",
-  profileSubtitle: "Consultez les détails de votre compte et modifiez vos informations personnelles.",
+  profileSubtitle:
+    "Consultez les détails de votre compte et modifiez vos informations personnelles.",
   profileSaved: "Profil mis à jour.",
   save: "Enregistrer",
   invalidDestination: "Destination non valide",
@@ -80,7 +81,8 @@ const messages: Record<MessageKey, string> = {
   destination: "Destination",
   added: "Date d’ajout",
   adminOverview: "Vue d’ensemble de l’administration",
-  adminSubtitle: "Gérez les utilisateurs, les solutions et les accès de votre espace de travail.",
+  adminSubtitle:
+    "Gérez les utilisateurs, les solutions et les accès de votre espace de travail.",
   administrators: "Administrateurs",
   assignments: "Attributions",
   manageUsers: "Gérer les utilisateurs",
@@ -89,7 +91,8 @@ const messages: Record<MessageKey, string> = {
   recentUsers: "Utilisateurs récents",
   recentSolutions: "Solutions récentes",
   noUsers: "Aucun utilisateur pour le moment.",
-  usersSubtitle: "Consultez les comptes, les rôles et les solutions attribuées.",
+  usersSubtitle:
+    "Consultez les comptes, les rôles et les solutions attribuées.",
   searchUsers: "Rechercher des utilisateurs",
   allDepartments: "Tous les services",
   allRoles: "Tous les rôles",
@@ -105,14 +108,17 @@ const messages: Record<MessageKey, string> = {
   noExplicitAssignments: "Aucune attribution directe.",
   changeRole: "Modifier le rôle",
   confirmRole: "Modifier le rôle ?",
-  roleChangePrompt: "Faire passer {user} du rôle « {current} » au rôle « {next} » ?",
+  roleChangePrompt:
+    "Faire passer {user} du rôle « {current} » au rôle « {next} » ?",
   demotionImpact:
     "Cette personne perdra ses droits d’administration et conservera uniquement les solutions qui lui ont été attribuées.",
-  promotionImpact: "Cette personne pourra gérer tous les utilisateurs, les solutions et les accès.",
+  promotionImpact:
+    "Cette personne pourra gérer tous les utilisateurs, les solutions et les accès.",
   roleSaved: "Rôle mis à jour.",
   deleteUser: "Supprimer l’utilisateur",
   confirmDeleteUser: "Supprimer l’utilisateur ?",
-  deleteUserImpact: "Cette action supprime définitivement {user} et toutes ses attributions.",
+  deleteUserImpact:
+    "Cette action supprime définitivement {user} et toutes ses attributions.",
   userDeleted: "Utilisateur supprimé.",
   solutionsSubtitle: "Gérez les outils de votre catalogue.",
   createSolution: "Créer une solution",
@@ -131,11 +137,13 @@ const messages: Record<MessageKey, string> = {
   solutionCreated: "Solution créée.",
   title: "Titre",
   url: "URL",
-  accessSubtitle: "Attribuez des accès et consultez les solutions attribuées à chaque utilisateur.",
+  accessSubtitle:
+    "Attribuez des accès et consultez les solutions attribuées à chaque utilisateur.",
   grantAccess: "Accorder un accès",
   searchAccess: "Rechercher par utilisateur ou solution",
   noAssignments: "Aucune attribution pour le moment",
-  grantFirstAccess: "Accordez un accès pour attribuer une solution à un utilisateur.",
+  grantFirstAccess:
+    "Accordez un accès pour attribuer une solution à un utilisateur.",
   noMatchingAssignments: "Aucune attribution ne correspond",
   accessTable: "Attributions d’accès",
   grantedAt: "Date d’attribution",
@@ -148,7 +156,8 @@ const messages: Record<MessageKey, string> = {
   revokePrompt: "Retirer à {user} l’accès attribué à {solution} ?",
   thisUser: "cet utilisateur",
   thisSolution: "cette solution",
-  adminKeepsAccess: "Les super administrateurs conservent l’accès grâce à leur rôle.",
+  adminKeepsAccess:
+    "Les super administrateurs conservent l’accès grâce à leur rôle.",
   accessRevoked: "Accès retiré.",
   accessGranted: "Accès accordé.",
   needSolution: "Créez une solution avant d’accorder un accès.",
@@ -163,9 +172,11 @@ const messages: Record<MessageKey, string> = {
   shortPassword: "Utilisez au moins 8 caractères.",
   confirmRequired: "Confirmez votre mot de passe.",
   passwordMismatch: "Les mots de passe ne correspondent pas.",
-  nicknameFormat: "Utilisez des lettres et des chiffres, en séparant les mots par un seul point.",
+  nicknameFormat:
+    "Utilisez des lettres et des chiffres, en séparant les mots par un seul point.",
   invalidUrl: "Saisissez une URL HTTP ou HTTPS complète.",
-  networkError: "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+  networkError:
+    "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
   badRequest: "Vérifiez votre demande et réessayez.",
   unauthorized: "Veuillez vous reconnecter.",
   forbidden: "Accès refusé. Vérifiez vos autorisations ou l’origine du site.",
@@ -174,14 +185,16 @@ const messages: Record<MessageKey, string> = {
   invalidFields: "Vérifiez les champs signalés.",
   invalidField: "Vérifiez la valeur de ce champ.",
   rateLimit: "Trop de tentatives. Patientez avant de réessayer.",
-  serverError: "Le serveur n’a pas pu traiter votre demande. Veuillez réessayer.",
+  serverError:
+    "Le serveur n’a pas pu traiter votre demande. Veuillez réessayer.",
   genericError: "Une erreur est survenue. Veuillez réessayer.",
   invalidCredentials: "Adresse e-mail ou mot de passe incorrect.",
   restoreFailed:
     "Impossible de rétablir votre session. Vérifiez les paramètres de cookies de votre navigateur.",
   nicknameTaken: "Ce pseudo est déjà utilisé.",
   emailTaken: "Cette adresse e-mail est déjà utilisée.",
-  signupConflict: "L’adresse e-mail ou le pseudo est déjà utilisé. Veuillez réessayer.",
+  signupConflict:
+    "L’adresse e-mail ou le pseudo est déjà utilisé. Veuillez réessayer.",
   solutionExists: "Cette solution existe déjà.",
   solutionUrlTaken: "Cette URL de solution est déjà utilisée.",
   accessGiven: "Cet accès a déjà été accordé.",
@@ -191,7 +204,8 @@ const messages: Record<MessageKey, string> = {
   solutionMissing: "Solution introuvable.",
   solutionGone: "La solution n’existe pas.",
   accessMissing: "Accès introuvable.",
-  grantConflict: "Impossible d’accorder cet accès en raison d’un conflit avec un élément existant.",
+  grantConflict:
+    "Impossible d’accorder cet accès en raison d’un conflit avec un élément existant.",
   selfRole: "Vous ne pouvez pas modifier votre propre rôle.",
   selfDelete: "Vous ne pouvez pas supprimer votre propre compte.",
   notFoundTitle: "Page introuvable",

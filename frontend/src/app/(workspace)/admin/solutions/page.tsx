@@ -42,8 +42,12 @@ export default function Solutions() {
   const [order, sort] = useState<Sort>("az");
   const [editing, edit] = useState<Solution | "create" | null>(null);
   const [deleting, remove] = useState<Solution | null>(null);
-  const filtered = (solutions.data ?? []).filter((s) => matches(query, s.title, s.description, s.url));
-  const { rows, first, footer } = usePagination(sorted(filtered, order, (s) => s.title, locale));
+  const filtered = (solutions.data ?? []).filter((s) =>
+    matches(query, s.title, s.description, s.url),
+  );
+  const { rows, first, footer } = usePagination(
+    sorted(filtered, order, (s) => s.title, locale),
+  );
   return (
     <>
       <Heading
@@ -105,7 +109,9 @@ export default function Solutions() {
                   <td className="description" data-private>
                     <span>{s.description || "—"}</span>
                   </td>
-                  <td data-label={t("added")}>{formatDate(s.created_at, locale)}</td>
+                  <td data-label={t("added")}>
+                    {formatDate(s.created_at, locale)}
+                  </td>
                   <td>
                     <div className="flex gap-1">
                       <button
@@ -134,7 +140,10 @@ export default function Solutions() {
         </div>
       )}
       {editing && (
-        <SolutionEditor solution={editing === "create" ? undefined : editing} close={() => edit(null)} />
+        <SolutionEditor
+          solution={editing === "create" ? undefined : editing}
+          close={() => edit(null)}
+        />
       )}
       {deleting && (
         <Confirm
@@ -153,7 +162,13 @@ export default function Solutions() {
   );
 }
 
-function SolutionEditor({ solution, close }: { solution?: Solution; close: () => void }) {
+function SolutionEditor({
+  solution,
+  close,
+}: {
+  solution?: Solution;
+  close: () => void;
+}) {
   const { t } = useLanguage();
   const { notify } = useSession();
   const refresh = useRefresh();
@@ -166,7 +181,9 @@ function SolutionEditor({ solution, close }: { solution?: Solution; close: () =>
     // A legacy null description may stay untouched in a partial edit.
     resolver: zodResolver(
       solution?.description === null
-        ? solutionSchema.extend({ description: solutionSchema.shape.description.or(z.literal("")) })
+        ? solutionSchema.extend({
+            description: solutionSchema.shape.description.or(z.literal("")),
+          })
         : solutionSchema,
     ),
     defaultValues: {
@@ -181,7 +198,8 @@ function SolutionEditor({ solution, close }: { solution?: Solution; close: () =>
       if (solution) {
         const changed: Partial<SolutionInput> = {};
         for (const field of ["title", "url", "description"] as const) {
-          if (data[field] !== (solution[field] ?? "")) changed[field] = data[field];
+          if (data[field] !== (solution[field] ?? ""))
+            changed[field] = data[field];
         }
         if (Object.keys(changed).length === 0) {
           close();
@@ -199,7 +217,11 @@ function SolutionEditor({ solution, close }: { solution?: Solution; close: () =>
   return (
     <Modal title={label} busy={isSubmitting} close={close}>
       <form noValidate onSubmit={handleSubmit(save)}>
-        <Field label={t("title")} {...register("title")} error={errors.title?.message} />
+        <Field
+          label={t("title")}
+          {...register("title")}
+          error={errors.title?.message}
+        />
         <Field
           label={t("url")}
           placeholder="https://"

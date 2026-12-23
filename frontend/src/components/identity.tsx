@@ -29,7 +29,9 @@ export function Person({ user }: { user: User }) {
 export function RoleLabel({ role }: { role: Role }) {
   const { t } = useLanguage();
   return (
-    <span className={role === "super_admin" ? "role admin-role" : "role"}>{roleName(role, t)}</span>
+    <span className={role === "super_admin" ? "role admin-role" : "role"}>
+      {roleName(role, t)}
+    </span>
   );
 }
 export function Details({ user }: { user: User }) {

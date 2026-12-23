@@ -3,7 +3,13 @@ import { useLanguage } from "@/components/language";
 import { useState } from "react";
 import { Check, Plus, UserMinus } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
-import { formatDate, matches, type User, type Solution, type Assignment } from "@/lib/models";
+import {
+  formatDate,
+  matches,
+  type User,
+  type Solution,
+  type Assignment,
+} from "@/lib/models";
 import { api } from "@/lib/api";
 import { track } from "@/lib/replay";
 import { useCollection, useRefresh } from "@/lib/queries";
@@ -43,9 +49,20 @@ export default function Access() {
     }))
     .filter(
       ({ user, solution }) =>
-        !query || matches(query, user?.fullname, user?.email, user?.nickname, solution?.title),
+        !query ||
+        matches(
+          query,
+          user?.fullname,
+          user?.email,
+          user?.nickname,
+          solution?.title,
+        ),
     )
-    .sort((a, b) => Date.parse(b.assignment.granted_at) - Date.parse(a.assignment.granted_at));
+    .sort(
+      (a, b) =>
+        Date.parse(b.assignment.granted_at) -
+        Date.parse(a.assignment.granted_at),
+    );
   const { rows, first, footer } = usePagination(data);
   const queries = [users, catalog, grants];
   return (
@@ -74,14 +91,20 @@ export default function Access() {
           placeholder={t("searchAccess")}
         />
       </div>
-      {!users.data || !catalog.data || !grants.data || queries.some((q) => q.error) ? (
+      {!users.data ||
+      !catalog.data ||
+      !grants.data ||
+      queries.some((q) => q.error) ? (
         <Loading queries={queries} />
       ) : (
         <>
           {!grants.data.length ? (
             <Empty title={t("noAssignments")}>{t("grantFirstAccess")}</Empty>
           ) : !rows.length ? (
-            <Empty title={t("noMatchingAssignments")} clear={() => search("")} />
+            <Empty
+              title={t("noMatchingAssignments")}
+              clear={() => search("")}
+            />
           ) : (
             <div className="panel table-wrap">
               <table aria-label={t("accessTable")}>
@@ -111,15 +134,22 @@ export default function Access() {
                       </td>
                       <td>
                         <div className="person">
-                          {row.solution && <SolutionInitials title={row.solution.title} />}
-                          <strong data-private>{row.solution?.title ?? t("unavailableSolution")}</strong>
+                          {row.solution && (
+                            <SolutionInitials title={row.solution.title} />
+                          )}
+                          <strong data-private>
+                            {row.solution?.title ?? t("unavailableSolution")}
+                          </strong>
                         </div>
                       </td>
                       <td data-label={t("grantedAt")}>
                         {formatDate(row.assignment.granted_at, locale)}
                       </td>
                       <td>
-                        <button className="btn subtle destructive" onClick={() => revoke(row)}>
+                        <button
+                          className="btn subtle destructive"
+                          onClick={() => revoke(row)}
+                        >
                           <UserMinus />
                           {t("revoke")}
                         </button>
@@ -150,7 +180,10 @@ export default function Access() {
                 t("revokePrompt", {
                   user: revoking.user?.fullname ?? t("thisUser"),
                   solution: revoking.solution?.title ?? t("thisSolution"),
-                }) + (revoking.user?.role === "super_admin" ? " " + t("adminKeepsAccess") : "")
+                }) +
+                (revoking.user?.role === "super_admin"
+                  ? " " + t("adminKeepsAccess")
+                  : "")
               }
               run={async () => {
                 const { user_id, solution_id } = revoking.assignment;
@@ -182,7 +215,9 @@ function Grant({
   const { notify } = useSession();
   const [user, chooseUser] = useState(""),
     [solution, chooseSolution] = useState("");
-  const duplicate = grants.some((a) => a.user_id === user && a.solution_id === solution);
+  const duplicate = grants.some(
+    (a) => a.user_id === user && a.solution_id === solution,
+  );
   const mutation = useMutation({
     mutationFn: async () => {
       await api.grant(user, solution);
@@ -195,7 +230,9 @@ function Grant({
     },
   });
   const disabled =
-    duplicate || !users.some((u) => u.id === user) || !solutions.some((s) => s.id === solution);
+    duplicate ||
+    !users.some((u) => u.id === user) ||
+    !solutions.some((s) => s.id === solution);
   return (
     <Modal title={t("grantAccess")} close={close} busy={mutation.isPending}>
       {!solutions.length ? (
@@ -210,14 +247,22 @@ function Grant({
           <Picker
             label={t("user")}
             placeholder={t("searchUsers")}
-            entries={users.map((u) => ({ id: u.id, label: u.fullname, detail: u.email }))}
+            entries={users.map((u) => ({
+              id: u.id,
+              label: u.fullname,
+              detail: u.email,
+            }))}
             selected={user}
             choose={chooseUser}
           />
           <Picker
             label={t("solution")}
             placeholder={t("searchSolutions")}
-            entries={solutions.map((s) => ({ id: s.id, label: s.title, detail: s.url }))}
+            entries={solutions.map((s) => ({
+              id: s.id,
+              label: s.title,
+              detail: s.url,
+            }))}
             selected={solution}
             choose={chooseSolution}
           />

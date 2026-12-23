@@ -9,8 +9,13 @@ export const metadata: Metadata = {
   title: "Model Marketplace | OCP Group",
 };
 const themeScript = `try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') } catch {}`;
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = (await cookies()).get(languageCookie)?.value === "fr" ? "fr" : "en";
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const locale =
+    (await cookies()).get(languageCookie)?.value === "fr" ? "fr" : "en";
   return (
     <html
       lang={locale}

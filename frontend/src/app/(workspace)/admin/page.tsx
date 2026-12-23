@@ -11,7 +11,9 @@ export default function Overview() {
   const people = useCollection("users"),
     catalog = useCollection("solutions"),
     grants = useCollection("assignments");
-  const heading = <Heading title={t("adminOverview")} subtitle={t("adminSubtitle")} />;
+  const heading = (
+    <Heading title={t("adminOverview")} subtitle={t("adminSubtitle")} />
+  );
   const users = people.data,
     solutions = catalog.data,
     assignments = grants.data;

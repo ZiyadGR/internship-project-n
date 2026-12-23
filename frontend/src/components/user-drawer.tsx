@@ -44,7 +44,8 @@ export function UserDrawer({
         <>
           <Details user={user} />
           <h3>
-            {t("explicitAssignments")} <span className="count">{assigned.data.length}</span>
+            {t("explicitAssignments")}{" "}
+            <span className="count">{assigned.data.length}</span>
           </h3>
           {user.role === "super_admin" && <p>{t("adminCatalogAccess")}</p>}
           {assigned.data.length ? (
@@ -82,7 +83,9 @@ export function UserDrawer({
                   next: roleName(role, t),
                 }) +
                 " " +
-                (role === "Default" ? t("demotionImpact") : t("promotionImpact"))
+                (role === "Default"
+                  ? t("demotionImpact")
+                  : t("promotionImpact"))
               }
               success="roleSaved"
               run={async () => {

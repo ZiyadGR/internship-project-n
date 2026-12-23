@@ -44,7 +44,13 @@ export function stopReplay() {
 // One owner per browser document. The SDK loads only after session confirmation.
 // Identity checks also cancel an in-flight import or start on logout.
 export async function startReplay(owner: string, fresh: boolean) {
-  if (!projectKey || !ingestPoint || !validDestination(ingestPoint) || active?.owner === owner) return;
+  if (
+    !projectKey ||
+    !ingestPoint ||
+    !validDestination(ingestPoint) ||
+    active?.owner === owner
+  )
+    return;
   if (active) stopReplay();
   const session: Recording = { owner, ready: false, queue: [] };
   active = session;
@@ -63,7 +69,8 @@ export async function startReplay(owner: string, fresh: boolean) {
         defaultInputMode: 2,
         obscureTextEmails: true,
         obscureTextNumbers: true,
-        domSanitizer: (node) => (node.matches("input, textarea, select, [data-private]") ? 2 : 0),
+        domSanitizer: (node) =>
+          node.matches("input, textarea, select, [data-private]") ? 2 : 0,
         captureSanitizer: (data) =>
           data.kind === "attribute" &&
           ["value", "title", "aria-label", "placeholder"].includes(data.name)

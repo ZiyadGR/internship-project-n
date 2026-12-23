@@ -3,7 +3,10 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { languageCookie, translate, type Locale } from "@/lib/i18n";
 
-const LanguageContext = createContext<{ locale: Locale; setLocale: (locale: Locale) => void }>({
+const LanguageContext = createContext<{
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
+}>({
   locale: "en",
   setLocale: () => {},
 });
@@ -18,7 +21,8 @@ export function LanguageProvider({
   const [locale, setLocale] = useState(initialLocale);
   function changeLanguage(next: Locale) {
     document.documentElement.lang = next;
-    document.cookie = languageCookie + "=" + next + "; path=/; max-age=31536000; SameSite=Lax";
+    document.cookie =
+      languageCookie + "=" + next + "; path=/; max-age=31536000; SameSite=Lax";
     setLocale(next);
   }
   return (

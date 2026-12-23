@@ -7,7 +7,10 @@ export const languageCookie = "marketplace_language";
 
 const dictionaries = { en, fr };
 
-export type Translate = (key: MessageKey, values?: Record<string, string | number>) => string;
+export type Translate = (
+  key: MessageKey,
+  values?: Record<string, string | number>,
+) => string;
 
 export function translate(locale: Locale): Translate {
   return (key, values) =>
@@ -18,6 +21,7 @@ export function translate(locale: Locale): Translate {
 
 export function validationText(t: Translate, message?: string) {
   if (!message) return undefined;
-  if (message.startsWith("maxLength:")) return t("maxLength", { max: message.slice(10) });
+  if (message.startsWith("maxLength:"))
+    return t("maxLength", { max: message.slice(10) });
   return Object.hasOwn(en, message) ? t(message as MessageKey) : message;
 }

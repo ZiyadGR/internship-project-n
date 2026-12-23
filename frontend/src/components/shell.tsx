@@ -69,7 +69,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <>
       <div className="brand-row">
         <Brand />
-        <button className="icon mobile" aria-label={t("closeNavigation")} onClick={() => setOpen(false)}>
+        <button
+          className="icon mobile"
+          aria-label={t("closeNavigation")}
+          onClick={() => setOpen(false)}
+        >
           <X />
         </button>
       </div>
@@ -117,7 +121,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {logoutError != null && (
         <div className="toast error" role="alert" data-private>
           {t(errorKey(logoutError))}
-          <button className="icon" onClick={() => setLogoutError(null)} aria-label={t("dismiss")}>
+          <button
+            className="icon"
+            onClick={() => setLogoutError(null)}
+            aria-label={t("dismiss")}
+          >
             <X />
           </button>
         </div>
@@ -125,7 +133,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="overlay" />
-          <Dialog.Content aria-describedby={undefined} className="sidebar mobile-nav">
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="sidebar mobile-nav"
+          >
             <Dialog.Title className="sr-only">{t("navigation")}</Dialog.Title>
             {nav}
           </Dialog.Content>
@@ -159,12 +170,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Theme />
             <span className="divider" />
             <Dropdown.Root>
-              <Dropdown.Trigger className="profile-trigger" aria-label={t("profileMenu")}>
+              <Dropdown.Trigger
+                className="profile-trigger"
+                aria-label={t("profileMenu")}
+              >
                 <Avatar user={user} />
                 <ChevronDown />
               </Dropdown.Trigger>
               <Dropdown.Portal>
-                <Dropdown.Content align="end" sideOffset={10} className="dropdown">
+                <Dropdown.Content
+                  align="end"
+                  sideOffset={10}
+                  className="dropdown"
+                >
                   <div className="menu-info" data-private>
                     <strong>{user.fullname}</strong>
                     <small>{roleName(user.role, t)}</small>

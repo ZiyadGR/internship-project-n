@@ -25,7 +25,13 @@ import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 export function Brand() {
   return (
     <div className="brand">
-      <Image src="/icon.svg" alt="OCP Group" width={32} height={40} unoptimized />
+      <Image
+        src="/icon.svg"
+        alt="OCP Group"
+        width={32}
+        height={40}
+        unoptimized
+      />
       <span>Model Marketplace</span>
     </div>
   );
@@ -85,7 +91,9 @@ export function Modal({
   busy?: boolean;
 }) {
   const { t } = useLanguage();
-  const [origin] = useState(() => (typeof document !== "undefined" ? document.activeElement : null));
+  const [origin] = useState(() =>
+    typeof document !== "undefined" ? document.activeElement : null,
+  );
   return (
     <Dialog.Root
       open
@@ -107,7 +115,11 @@ export function Modal({
         >
           <div className="modal-header">
             <Dialog.Title>{title}</Dialog.Title>
-            <Dialog.Close className="icon" disabled={busy} aria-label={t("close")}>
+            <Dialog.Close
+              className="icon"
+              disabled={busy}
+              aria-label={t("close")}
+            >
               <X />
             </Dialog.Close>
           </div>
@@ -154,13 +166,19 @@ export function Feedback({ error }: { error: unknown }) {
   if (!error) return null;
   return (
     <p className="error" role="alert" data-private>
-      {typeof error === "string" ? validationText(t, error) : t(errorKey(error))}
+      {typeof error === "string"
+        ? validationText(t, error)
+        : t(errorKey(error))}
     </p>
   );
 }
-export function formError<T extends FieldValues>(error: unknown, setError: UseFormSetError<T>) {
+export function formError<T extends FieldValues>(
+  error: unknown,
+  setError: UseFormSetError<T>,
+) {
   if (error instanceof ApiError)
-    for (const name of Object.keys(error.fields)) setError(name as Path<T>, { message: "invalidField" });
+    for (const name of Object.keys(error.fields))
+      setError(name as Path<T>, { message: "invalidField" });
   setError("root", { message: errorKey(error) });
 }
 export function Field({
@@ -225,7 +243,11 @@ export function SearchBox({
         aria-label={placeholder}
       />
       {value && (
-        <button className="icon" aria-label={t("clearSearch")} onClick={() => change("")}>
+        <button
+          className="icon"
+          aria-label={t("clearSearch")}
+          onClick={() => change("")}
+        >
           <X />
         </button>
       )}
@@ -259,7 +281,12 @@ export function SortSelect({
 }) {
   const { t } = useLanguage();
   return (
-    <Select label={t("sortBy")} sort value={value} onChange={(e) => change(e.target.value as Sort)}>
+    <Select
+      label={t("sortBy")}
+      sort
+      value={value}
+      onChange={(e) => change(e.target.value as Sort)}
+    >
       {usage && <option value="used">{t("sortUsed")}</option>}
       <option value="az">{t("sortAZ")}</option>
       <option value="za">{t("sortZA")}</option>
@@ -301,7 +328,11 @@ export function Skeleton() {
     </div>
   );
 }
-type QueryState = { error: unknown; refetch: () => unknown; isPending: boolean };
+type QueryState = {
+  error: unknown;
+  refetch: () => unknown;
+  isPending: boolean;
+};
 export function Failure({ query }: { query: QueryState }) {
   const { t } = useLanguage();
   return (

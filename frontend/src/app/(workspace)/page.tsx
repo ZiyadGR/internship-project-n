@@ -2,7 +2,14 @@
 import { useLanguage } from "@/components/language";
 import { useState } from "react";
 import { ArrowUpRight, Info, LayoutGrid, List } from "lucide-react";
-import { formatDate, matches, sorted, validDestination, type Solution, type Sort } from "@/lib/models";
+import {
+  formatDate,
+  matches,
+  sorted,
+  validDestination,
+  type Solution,
+  type Sort,
+} from "@/lib/models";
 import { useCollection, useRefresh } from "@/lib/queries";
 import { api } from "@/lib/api";
 import { track } from "@/lib/replay";
@@ -13,14 +20,18 @@ import { Empty, Loading, Modal, SearchBox, SortSelect } from "@/components/ui";
 function Launch({ solution }: { solution: Solution }) {
   const { t } = useLanguage();
   const refresh = useRefresh();
-  if (!validDestination(solution.url)) return <span className="error">{t("invalidDestination")}</span>;
+  if (!validDestination(solution.url))
+    return <span className="error">{t("invalidDestination")}</span>;
   return (
     <button
       className="launch"
       onClick={() => {
         window.open(solution.url, "_blank", "noopener,noreferrer");
         track("solution_opened");
-        void api.launch(solution.id).catch(() => {}).finally(() => refresh("mine"));
+        void api
+          .launch(solution.id)
+          .catch(() => {})
+          .finally(() => refresh("mine"));
       }}
     >
       {t("launch")}
@@ -38,22 +49,32 @@ export default function Catalog() {
   const [list, setList] = useState(false);
   const [selected, show] = useState<string | null>(null);
   const selection = mine.data?.find((s) => s.id === selected);
-  const found = (mine.data ?? []).filter((s) => matches(query, s.title, s.description));
+  const found = (mine.data ?? []).filter((s) =>
+    matches(query, s.title, s.description),
+  );
   // "used" keeps the order sent by the backend
-  const results = order === "used" ? found : sorted(found, order, (s) => s.title, locale);
+  const results =
+    order === "used" ? found : sorted(found, order, (s) => s.title, locale);
   return (
     <>
       <section className="welcome">
         <div>
-          <h1 data-private>{t("welcomeBack", { name: user.fullname.trim().split(/\s+/)[0] })}</h1>
+          <h1 data-private>
+            {t("welcomeBack", { name: user.fullname.trim().split(/\s+/)[0] })}
+          </h1>
           <p>{t("catalogSubtitle")}</p>
         </div>
       </section>
       <div className="toolbar catalog-tools">
         <h2>
-          {t("mySolutions")} {mine.data && <span className="count">{results.length}</span>}
+          {t("mySolutions")}{" "}
+          {mine.data && <span className="count">{results.length}</span>}
         </h2>
-        <SearchBox value={query} change={search} placeholder={t("searchSolutions")} />
+        <SearchBox
+          value={query}
+          change={search}
+          placeholder={t("searchSolutions")}
+        />
         <SortSelect value={order} change={sort} usage />
         <div className="view" role="group" aria-label={t("view")}>
           <button
@@ -79,8 +100,16 @@ export default function Catalog() {
       {!mine.data || mine.error ? (
         <Loading queries={[mine]} />
       ) : !mine.data.length ? (
-        <Empty title={user.role === "super_admin" ? t("noSolutions") : t("noAssignedSolutions")}>
-          {user.role === "super_admin" ? t("createFromSolutions") : t("askAdmin")}
+        <Empty
+          title={
+            user.role === "super_admin"
+              ? t("noSolutions")
+              : t("noAssignedSolutions")
+          }
+        >
+          {user.role === "super_admin"
+            ? t("createFromSolutions")
+            : t("askAdmin")}
         </Empty>
       ) : !results.length ? (
         <Empty title={t("noMatchingSolutions")} clear={() => search("")}>

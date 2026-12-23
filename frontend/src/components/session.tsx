@@ -1,7 +1,19 @@
 "use client";
 import { useLanguage } from "@/components/language";
-import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useEffect, useState, useRef, useCallback } from "react";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useRef,
+  useCallback,
+} from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { startReplay, stopReplay, track } from "@/lib/replay";
@@ -33,7 +45,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { retry: false, staleTime: 15000 }, mutations: { retry: false } },
+        defaultOptions: {
+          queries: { retry: false, staleTime: 15000 },
+          mutations: { retry: false },
+        },
       }),
   );
   return (
@@ -127,7 +142,10 @@ function SessionGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (session.isPending || session.isError) return;
     if (!user && !publicPage) router.replace("/login");
-    else if (user && (publicPage || (path.startsWith("/admin") && user.role !== "super_admin")))
+    else if (
+      user &&
+      (publicPage || (path.startsWith("/admin") && user.role !== "super_admin"))
+    )
       router.replace("/");
   }, [session.isPending, session.isError, path, publicPage, user, router]);
 
@@ -142,7 +160,10 @@ function SessionGate({ children }: { children: React.ReactNode }) {
     const logged = await api.login(values);
     const verified = await api.me().catch((error) => {
       if (error instanceof ApiError && error.status === 401)
-        throw new ApiError(401, "Could not restore your session. Check your browser’s cookie settings.");
+        throw new ApiError(
+          401,
+          "Could not restore your session. Check your browser’s cookie settings.",
+        );
       throw error;
     });
     clearPrivate();
@@ -181,7 +202,11 @@ function SessionGate({ children }: { children: React.ReactNode }) {
         <div className="toast" role="status">
           <CheckCircle2 />
           {t(notice)}
-          <button className="icon" aria-label={t("dismiss")} onClick={() => notify(null)}>
+          <button
+            className="icon"
+            aria-label={t("dismiss")}
+            onClick={() => notify(null)}
+          >
             <X />
           </button>
         </div>
@@ -190,7 +215,13 @@ function SessionGate({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Replay({ id, freshRef }: { id: string; freshRef: React.RefObject<boolean> }) {
+function Replay({
+  id,
+  freshRef,
+}: {
+  id: string;
+  freshRef: React.RefObject<boolean>;
+}) {
   useEffect(() => {
     void startReplay(id, freshRef.current);
     freshRef.current = false;

@@ -12,7 +12,9 @@ import type { MessageKey } from "./i18n";
 import en from "./messages/en";
 import { track } from "./replay";
 
-const base = (process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+const base = (
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 const users = "/api/users",
   solutions = "/api/solutions",
   access = solutions + "/access";
@@ -58,13 +60,21 @@ const detailKeys = [
 
 export function errorKey(error: unknown): MessageKey {
   if (!(error instanceof ApiError)) return "genericError";
-  return detailKeys.find((key) => en[key] === error.message) ?? errors[error.status] ?? "serverError";
+  return (
+    detailKeys.find((key) => en[key] === error.message) ??
+    errors[error.status] ??
+    "serverError"
+  );
 }
-type Options = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: object; signal?: AbortSignal };
+type Options = {
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  body?: object;
+  signal?: AbortSignal;
+};
 async function request<T>(
   operation: string,
   path: string,
-  { method = "GET", body, signal }: Options = {}
+  { method = "GET", body, signal }: Options = {},
 ): Promise<T> {
   try {
     const form = body instanceof URLSearchParams;
@@ -73,7 +83,8 @@ async function request<T>(
       signal,
       credentials: "include",
       cache: "no-store",
-      headers: body && !form ? { "Content-Type": "application/json" } : undefined,
+      headers:
+        body && !form ? { "Content-Type": "application/json" } : undefined,
       body: form ? body : body ? JSON.stringify(body) : undefined,
     });
     if (response.status === 204) return undefined as T;
@@ -91,7 +102,10 @@ async function request<T>(
     const message =
       operation === "login" && status === 401
         ? "Incorrect email or password."
-        : typeof detail === "string" && status < 500 && status !== 401 && status !== 429
+        : typeof detail === "string" &&
+            status < 500 &&
+            status !== 401 &&
+            status !== 429
           ? detail
           : Object.values(fields)[0];
     throw new ApiError(status, message, fields);
@@ -99,9 +113,13 @@ async function request<T>(
     if (signal?.aborted) throw e;
     const error = e instanceof ApiError ? e : new ApiError(0);
     track("request_failed", { operation, status: error.status });
-    if (error.status === 401 && !["login", "signup", "session"].includes(operation))
+    if (
+      error.status === 401 &&
+      !["login", "signup", "session"].includes(operation)
+    )
       window.dispatchEvent(new Event("session-expired"));
-    if (error.status === 403 && operation !== "session") window.dispatchEvent(new Event("refresh-role"));
+    if (error.status === 403 && operation !== "session")
+      window.dispatchEvent(new Event("refresh-role"));
     throw error;
   }
 }
@@ -114,30 +132,60 @@ export const api = {
       method: "POST",
       body: new URLSearchParams({ username: email, password }),
     }),
-  logout: () => request<{ message: string }>("logout", users + "/logout", { method: "POST" }),
-  me: (signal?: AbortSignal) => request<User>("session", users + "/me", { signal }),
+  logout: () =>
+    request<{ message: string }>("logout", users + "/logout", {
+      method: "POST",
+    }),
+  me: (signal?: AbortSignal) =>
+    request<User>("session", users + "/me", { signal }),
   profile: (body: Partial<ProfileInput>) =>
     request<User>("profile", users + "/me", { method: "PATCH", body }),
-  users: (signal: AbortSignal) => request<User[]>("users", users + "/", { signal }),
-  user: (id: string, signal: AbortSignal) => request<User>("user", users + "/" + id, { signal }),
+  users: (signal: AbortSignal) =>
+    request<User[]>("users", users + "/", { signal }),
+  user: (id: string, signal: AbortSignal) =>
+    request<User>("user", users + "/" + id, { signal }),
   assigned: (id: string, signal: AbortSignal) =>
-    request<Solution[]>("assigned", users + "/" + id + "/solutions", { signal }),
+    request<Solution[]>("assigned", users + "/" + id + "/solutions", {
+      signal,
+    }),
   role: (id: string, role: Role) =>
-    request<User>("role", users + "/" + id + "/role", { method: "PATCH", body: { role } }),
-  deleteUser: (id: string) => request<void>("delete_user", users + "/" + id, { method: "DELETE" }),
-  mine: (signal: AbortSignal) => request<Solution[]>("mine", solutions + "/mine", { signal }),
-  solutions: (signal: AbortSignal) => request<Solution[]>("solutions", solutions + "/", { signal }),
+    request<User>("role", users + "/" + id + "/role", {
+      method: "PATCH",
+      body: { role },
+    }),
+  deleteUser: (id: string) =>
+    request<void>("delete_user", users + "/" + id, { method: "DELETE" }),
+  mine: (signal: AbortSignal) =>
+    request<Solution[]>("mine", solutions + "/mine", { signal }),
+  solutions: (signal: AbortSignal) =>
+    request<Solution[]>("solutions", solutions + "/", { signal }),
   create: (data: SolutionInput) =>
-    request<Solution>("create_solution", solutions + "/", { method: "POST", body: data }),
+    request<Solution>("create_solution", solutions + "/", {
+      method: "POST",
+      body: data,
+    }),
   update: (id: string, data: Partial<SolutionInput>) =>
-    request<Solution>("edit_solution", solutions + "/" + id, { method: "PATCH", body: data }),
+    request<Solution>("edit_solution", solutions + "/" + id, {
+      method: "PATCH",
+      body: data,
+    }),
   deleteSolution: (id: string) =>
-  request<void>("delete_solution", solutions + "/" + id, { method: "DELETE" }),
+    request<void>("delete_solution", solutions + "/" + id, {
+      method: "DELETE",
+    }),
   launch: (id: string) =>
-  request<void>("launch", solutions + "/" + id + "/launch", { method: "POST" }),
-  assignments: (signal: AbortSignal) => request<Assignment[]>("assignments", access, { signal }),
+    request<void>("launch", solutions + "/" + id + "/launch", {
+      method: "POST",
+    }),
+  assignments: (signal: AbortSignal) =>
+    request<Assignment[]>("assignments", access, { signal }),
   grant: (user_id: string, solution_id: string) =>
-    request<Assignment>("grant", access, { method: "POST", body: { user_id, solution_id } }),
+    request<Assignment>("grant", access, {
+      method: "POST",
+      body: { user_id, solution_id },
+    }),
   revoke: (user: string, solution: string) =>
-    request<void>("revoke", access + "/" + user + "/" + solution, { method: "DELETE" }),
+    request<void>("revoke", access + "/" + user + "/" + solution, {
+      method: "DELETE",
+    }),
 };

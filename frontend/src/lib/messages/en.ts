@@ -56,7 +56,8 @@ const messages = {
   employee: "Employee",
   superAdmin: "Super admin",
   editProfile: "Edit profile",
-  profileSubtitle: "View your account details and update your personal information.",
+  profileSubtitle:
+    "View your account details and update your personal information.",
   profileSaved: "Profile updated.",
   save: "Save changes",
   invalidDestination: "Invalid destination",
@@ -98,17 +99,21 @@ const messages = {
   details: "Details",
   userDetails: "User details",
   explicitAssignments: "Explicit assignments",
-  adminCatalogAccess: "Super admins can also open every solution in the catalog.",
+  adminCatalogAccess:
+    "Super admins can also open every solution in the catalog.",
   noExplicitAssignments: "No explicit assignments.",
   changeRole: "Change role",
   confirmRole: "Change role?",
   roleChangePrompt: "Change {user} from {current} to {next}?",
-  demotionImpact: "They will lose admin permissions and keep only assigned solutions.",
-  promotionImpact: "They will be able to manage all users, solutions, and access.",
+  demotionImpact:
+    "They will lose admin permissions and keep only assigned solutions.",
+  promotionImpact:
+    "They will be able to manage all users, solutions, and access.",
   roleSaved: "Role updated.",
   deleteUser: "Delete user",
   confirmDeleteUser: "Delete user?",
-  deleteUserImpact: "This permanently deletes {user} and removes all their solution assignments.",
+  deleteUserImpact:
+    "This permanently deletes {user} and removes all their solution assignments.",
   userDeleted: "User deleted.",
   solutionsSubtitle: "Manage the tools in your marketplace.",
   createSolution: "Create solution",
@@ -164,7 +169,8 @@ const messages = {
   networkError: "Cannot reach the server. Check your connection and try again.",
   badRequest: "Check your request and try again.",
   unauthorized: "Please sign in again.",
-  forbidden: "Access denied. Check your permissions or the allowed site origin.",
+  forbidden:
+    "Access denied. Check your permissions or the allowed site origin.",
   missingRecord: "This record no longer exists.",
   conflict: "This conflicts with an existing record.",
   invalidFields: "Check the highlighted fields.",
@@ -173,7 +179,8 @@ const messages = {
   serverError: "The server could not complete your request. Please try again.",
   genericError: "Something went wrong. Please try again.",
   invalidCredentials: "Incorrect email or password.",
-  restoreFailed: "Could not restore your session. Check your browser’s cookie settings.",
+  restoreFailed:
+    "Could not restore your session. Check your browser’s cookie settings.",
   nicknameTaken: "That nickname is already in use.",
   emailTaken: "Email already registered",
   signupConflict: "Email or nickname already taken, please try again",

@@ -18,7 +18,12 @@ export type Solution = {
   description: string | null;
   created_at: string;
 };
-export type Assignment = { id: string; user_id: string; solution_id: string; granted_at: string };
+export type Assignment = {
+  id: string;
+  user_id: string;
+  solution_id: string;
+  granted_at: string;
+};
 
 export function validDestination(url: string) {
   if (!/^https?:\/\//i.test(url)) return false;
@@ -76,8 +81,10 @@ export const formatDate = (date: string, locale: Locale) =>
     day: "numeric",
     year: "numeric",
   }).format(new Date(date));
-export const matches = (search: string, ...fields: (string | null | undefined)[]) =>
-  fields.some((f) => f?.toLowerCase().includes(search.trim().toLowerCase()));
+export const matches = (
+  search: string,
+  ...fields: (string | null | undefined)[]
+) => fields.some((f) => f?.toLowerCase().includes(search.trim().toLowerCase()));
 export type Sort = "used" | "az" | "za" | "newest" | "oldest";
 export function sorted<T extends { created_at: string }>(
   items: T[],
@@ -87,8 +94,11 @@ export function sorted<T extends { created_at: string }>(
 ) {
   return [...items].sort((a, b) =>
     sort === "az" || sort === "za"
-      ? name(a).localeCompare(name(b), locale, { sensitivity: "base", numeric: true }) *
-        (sort === "az" ? 1 : -1)
-      : (Date.parse(a.created_at) - Date.parse(b.created_at)) * (sort === "oldest" ? 1 : -1),
+      ? name(a).localeCompare(name(b), locale, {
+          sensitivity: "base",
+          numeric: true,
+        }) * (sort === "az" ? 1 : -1)
+      : (Date.parse(a.created_at) - Date.parse(b.created_at)) *
+        (sort === "oldest" ? 1 : -1),
   );
 }

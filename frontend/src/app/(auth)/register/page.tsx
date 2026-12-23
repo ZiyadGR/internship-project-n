@@ -24,15 +24,17 @@ export default function RegisterPage() {
       <p>{t("registerSubtitle")}</p>
       <form
         noValidate
-        onSubmit={handleSubmit(async ({ fullname, email, department, password }) => {
-          try {
-            await api.signup({ fullname, email, department, password });
-            notify("signupSuccess");
-            router.replace("/login");
-          } catch (e) {
-            formError(e, setError);
-          }
-        })}
+        onSubmit={handleSubmit(
+          async ({ fullname, email, department, password }) => {
+            try {
+              await api.signup({ fullname, email, department, password });
+              notify("signupSuccess");
+              router.replace("/login");
+            } catch (e) {
+              formError(e, setError);
+            }
+          },
+        )}
       >
         <Field
           label={t("fullName")}
