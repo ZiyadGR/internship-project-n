@@ -197,6 +197,9 @@ async def launch_solution(request: Request, solution_id: UUID, db: Annotated[Asy
             )
             raise HTTPException(status_code=403, detail="You do not have access to this solution")
 
+    # Read these before the commit, which may expire the loaded user
+    user_id, role = current_user.id, current_user.role
+
     db.add(
         models.UsageEvent(
             user_id=current_user.id,
@@ -205,6 +208,17 @@ async def launch_solution(request: Request, solution_id: UUID, db: Annotated[Asy
         )
     )
     await db.commit()
+
+    await write_audit_event(
+        event_name=EventName.SOLUTION_LAUNCHED,
+        result="success",
+        request_id=request.state.request_id,
+        actor_user_id=user_id,
+        actor_role=role,
+        target_type="solution",
+        target_id=solution_id,
+        ip_address=request.client.host if request.client else None,
+    )
 
 
 

@@ -14,6 +14,7 @@ import {
   KeyRound,
   Users,
   ChartPie,
+  History,
   Boxes,
   LogOut,
   ChevronDown,
@@ -39,6 +40,7 @@ const sections = [
       { href: "/admin/users", label: "users", icon: Users },
       { href: "/admin/solutions", label: "solutions", icon: Boxes },
       { href: "/admin/access", label: "access", icon: KeyRound },
+      { href: "/admin/activity", label: "activity", icon: History },
     ],
   },
 ] as const;
@@ -53,7 +55,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const admin = user.role === "super_admin";
   const group = sections[path.startsWith("/admin") ? 1 : 0];
-  const current = group.items.find((item) => item.href === path);
+  const current =
+    group.items.find((item) => item.href === path) ??
+    group.items.find(
+      (item) =>
+        item.href === "/admin/users" && path.startsWith("/admin/users/"),
+    );
   async function logout() {
     if (busy) return;
     setBusy(true);

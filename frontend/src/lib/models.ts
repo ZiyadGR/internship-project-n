@@ -25,6 +25,23 @@ export type Assignment = {
   granted_at: string;
 };
 
+export type AuditEvent = {
+  id: string;
+  timestamp: string;
+  actor_user_id: string | null;
+  action: string;
+  target_type: string | null;
+  target_id: string | null;
+  result: "success" | "failure";
+  details: string | null;
+};
+export type AuditEventPage = {
+  items: AuditEvent[];
+  total: number;
+  limit: number;
+  offset: number;
+};
+
 export function validDestination(url: string) {
   if (!/^https?:\/\//i.test(url)) return false;
   try {

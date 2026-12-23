@@ -150,6 +150,7 @@ class APITests(unittest.IsolatedAsyncioTestCase):
                 await login(employee)
                 mine = self.assert_status(await client.get("/api/solutions/mine"), 200)
                 self.assertEqual([row["id"] for row in mine], [first["id"]])
+                self.assert_status(await client.post(f"{path}/launch"), 204)
                 self.assert_status(await client.patch(path, json={"title": "Unauthorized"}), 403)
 
                 async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as bearer_client:
@@ -160,6 +161,11 @@ class APITests(unittest.IsolatedAsyncioTestCase):
                     self.assert_status(await bearer_client.get("/api/users/me", headers={"Authorization": f"Bearer {expired}"}), 401)
 
                 await login(admin)
+                history = self.assert_status(await client.get(
+                    "/api/admin/audit-events",
+                    params={"user_id": employee["id"], "action": "solution.launched"},
+                ), 200)
+                self.assertEqual([row["target_id"] for row in history["items"]], [first["id"]])
                 self.assert_status(await client.delete(f"/api/solutions/access/{employee['id']}/{first['id']}"), 204)
                 self.assertEqual(self.assert_status(await client.get("/api/solutions/access"), 200), [])
                 self.assert_status(await client.post("/api/solutions/access", json=assignment), 201)

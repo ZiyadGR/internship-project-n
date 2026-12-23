@@ -2,6 +2,7 @@
 import { useLanguage } from "@/components/language";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import Link from "next/link";
 import { Trash2, ShieldCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { roleName } from "@/lib/models";
@@ -43,6 +44,13 @@ export function UserDrawer({
       ) : (
         <>
           <Details user={user} />
+          <Link
+            className="btn"
+            href={`/admin/users/${user.id}`}
+            onClick={close}
+          >
+            {t("viewHistory")}
+          </Link>
           <h3>
             {t("explicitAssignments")}{" "}
             <span className="count">{assigned.data.length}</span>

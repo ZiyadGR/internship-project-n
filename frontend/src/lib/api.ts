@@ -1,5 +1,6 @@
 import type {
   Assignment,
+  AuditEventPage,
   Login,
   ProfileInput,
   Registration,
@@ -177,6 +178,17 @@ export const api = {
     request<void>("launch", solutions + "/" + id + "/launch", {
       method: "POST",
     }),
+  activity: (
+    offset: number,
+    limit: number,
+    signal: AbortSignal,
+    userId?: string,
+  ) =>
+    request<AuditEventPage>(
+      "activity",
+      `/api/admin/audit-events?limit=${limit}&offset=${offset}${userId ? `&user_id=${userId}` : ""}`,
+      { signal },
+    ),
   assignments: (signal: AbortSignal) =>
     request<Assignment[]>("assignments", access, { signal }),
   grant: (user_id: string, solution_id: string) =>
