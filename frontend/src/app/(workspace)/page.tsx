@@ -1,0 +1,133 @@
+"use client";
+import { useLanguage } from "@/components/language";
+import { useState } from "react";
+import { ArrowUpRight, Info, LayoutGrid, List } from "lucide-react";
+import { formatDate, matches, sorted, validDestination, type Solution, type Sort } from "@/lib/models";
+import { useCollection } from "@/lib/queries";
+import { track } from "@/lib/replay";
+import { SolutionInitials } from "@/components/identity";
+import { useUser } from "@/components/session";
+import { Empty, Loading, Modal, SearchBox, SortSelect } from "@/components/ui";
+
+function Launch({ solution }: { solution: Solution }) {
+  const { t } = useLanguage();
+  if (!validDestination(solution.url)) return <span className="error">{t("invalidDestination")}</span>;
+  return (
+    <button
+      className="launch"
+      onClick={() => {
+        window.open(solution.url, "_blank", "noopener,noreferrer");
+        track("solution_opened");
+      }}
+    >
+      {t("launch")}
+      <ArrowUpRight />
+    </button>
+  );
+}
+
+export default function Catalog() {
+  const { t, locale } = useLanguage();
+  const user = useUser();
+  const mine = useCollection("mine");
+  const [query, search] = useState("");
+  const [order, sort] = useState<Sort>("az");
+  const [list, setList] = useState(false);
+  const [selected, show] = useState<string | null>(null);
+  const selection = mine.data?.find((s) => s.id === selected);
+  const results = sorted(
+    (mine.data ?? []).filter((s) => matches(query, s.title, s.description)),
+    order,
+    (s) => s.title,
+    locale,
+  );
+  return (
+    <>
+      <section className="welcome">
+        <div>
+          <h1 data-private>{t("welcomeBack", { name: user.fullname.trim().split(/\s+/)[0] })}</h1>
+          <p>{t("catalogSubtitle")}</p>
+        </div>
+      </section>
+      <div className="toolbar catalog-tools">
+        <h2>
+          {t("mySolutions")} {mine.data && <span className="count">{results.length}</span>}
+        </h2>
+        <SearchBox value={query} change={search} placeholder={t("searchSolutions")} />
+        <SortSelect value={order} change={sort} />
+        <div className="view" role="group" aria-label={t("view")}>
+          <button
+            className="icon"
+            aria-label={t("gridView")}
+            title={t("gridView")}
+            aria-pressed={!list}
+            onClick={() => setList(false)}
+          >
+            <LayoutGrid />
+          </button>
+          <button
+            className="icon"
+            aria-label={t("listView")}
+            title={t("listView")}
+            aria-pressed={list}
+            onClick={() => setList(true)}
+          >
+            <List />
+          </button>
+        </div>
+      </div>
+      {!mine.data || mine.error ? (
+        <Loading queries={[mine]} />
+      ) : !mine.data.length ? (
+        <Empty title={user.role === "super_admin" ? t("noSolutions") : t("noAssignedSolutions")}>
+          {user.role === "super_admin" ? t("createFromSolutions") : t("askAdmin")}
+        </Empty>
+      ) : !results.length ? (
+        <Empty title={t("noMatchingSolutions")} clear={() => search("")}>
+          {t("tryDifferentSolution")}
+        </Empty>
+      ) : (
+        <div className={list ? "catalog list-view" : "catalog"}>
+          {results.map((solution) => (
+            <article className="panel tool" key={solution.id}>
+              <SolutionInitials title={solution.title} />
+              <div className="tool-copy">
+                <h3 data-private>{solution.title}</h3>
+                <p data-private>{solution.description || t("noDescription")}</p>
+              </div>
+              <button
+                className="icon info"
+                title={t("viewDetails")}
+                aria-label={t("viewDetails")}
+                onClick={() => show(solution.id)}
+              >
+                <Info />
+              </button>
+              <Launch solution={solution} />
+            </article>
+          ))}
+        </div>
+      )}
+      {selection && (
+        <Modal drawer title={t("solutionDetails")} close={() => show(null)}>
+          <div className="tool-detail">
+            <SolutionInitials title={selection.title} />
+            <h2 data-private>{selection.title}</h2>
+            <p data-private>{selection.description || t("noDescription")}</p>
+            <dl className="details" data-private>
+              <div>
+                <dt>{t("destination")}</dt>
+                <dd>{selection.url}</dd>
+              </div>
+              <div>
+                <dt>{t("added")}</dt>
+                <dd>{formatDate(selection.created_at, locale)}</dd>
+              </div>
+            </dl>
+            <Launch solution={selection} />
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
