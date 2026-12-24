@@ -1,5 +1,5 @@
 "use client";
-import { ActivityTable } from "@/components/activity-table";
+import { ActivityConsole } from "@/components/activity-console";
 import { useLanguage } from "@/components/language";
 import { Heading } from "@/components/ui";
 
@@ -8,7 +8,7 @@ export default function Activity() {
   return (
     <>
       <Heading title={t("activity")} subtitle={t("activitySubtitle")} />
-      <ActivityTable />
+      <ActivityConsole />
     </>
   );
 }

@@ -210,6 +210,8 @@ const messages: Record<MessageKey, string> = {
   selfDelete: "Vous ne pouvez pas supprimer votre propre compte.",
   notFoundTitle: "Page introuvable",
   notFoundBody: "La page demandée n’existe pas.",
+  exportSince: "Depuis",
+  exportCsv: "Exporter en CSV",
   activity: "Activité",
   activitySubtitle: "Historique des actions sur la plateforme.",
   activityTime: "Date et heure",

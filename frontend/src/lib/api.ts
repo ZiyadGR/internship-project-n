@@ -190,11 +190,22 @@ export const api = {
     signal: AbortSignal,
     userId?: string,
   ) =>
-    request<AuditEventPage>(
-      "activity",
-      `/api/admin/audit-events?limit=${limit}&offset=${offset}${userId ? `&user_id=${userId}` : ""}`,
-      { signal },
-    ),
+  request<AuditEventPage>(
+    "activity",
+    `/api/admin/audit-events?limit=${limit}&offset=${offset}${userId ? `&user_id=${userId}` : ""}`,
+    { signal },
+  ),
+  activityRange: (offset: number, end_at: string, start_at?: string) =>
+  request<AuditEventPage>(
+    "activity",
+    "/api/admin/audit-events?" +
+      new URLSearchParams({
+        limit: "100",
+        offset: String(offset),
+        end_at,
+        ...(start_at ? { start_at } : {}),
+      }),
+  ),
   assignments: (signal: AbortSignal) =>
     request<Assignment[]>("assignments", access, { signal }),
   grant: (user_id: string, solution_id: string) =>

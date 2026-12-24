@@ -198,6 +198,8 @@ const messages = {
   selfDelete: "You cannot delete your own account",
   notFoundTitle: "Page not found",
   notFoundBody: "The page you requested doesn’t exist.",
+  exportSince: "Since",
+  exportCsv: "Export CSV",
   activity: "Activity",
   activitySubtitle: "History of actions in the marketplace.",
   activityTime: "Time",

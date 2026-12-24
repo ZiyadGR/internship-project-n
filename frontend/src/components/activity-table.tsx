@@ -12,7 +12,7 @@ import { useCollection } from "@/lib/queries";
 const SIZE = 20;
 
 // The user an access event was about is stored inside the details text.
-function recipient(details: string | null): string | null {
+export function recipient(details: string | null): string | null {
   try {
     const id = JSON.parse(details ?? "null")?.user_id;
     return typeof id === "string" ? id : null;
