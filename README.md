@@ -25,7 +25,7 @@ Existing secrets shorter than 32 characters must be replaced (doing so
 invalidates old JWTs).
 
 ```sh
-uvicorn app.main:app --reload
+python main.py
 ```
 
 Open http://127.0.0.1:8000/docs. Create a user via `POST /api/users/signup`,
