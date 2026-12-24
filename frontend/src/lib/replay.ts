@@ -13,7 +13,10 @@ type EventName =
   | "role_changed"
   | "browser_error"
   | "request_failed";
-type Event = [EventName, { operation: string; status: number } | undefined];
+type Event = [
+  EventName,
+  { operation: string; status: number; request_id?: string } | undefined,
+];
 type Recording = { owner: string; ready: boolean; queue: Event[] };
 let sdk: Tracker | undefined;
 let active: Recording | undefined;
@@ -58,26 +61,24 @@ export async function startReplay(owner: string, fresh: boolean) {
     if (!sdk) {
       const { tracker } = await import("@openreplay/tracker");
       if (active !== session) return;
+      const isLocalhost = ["localhost", "127.0.0.1"].includes(location.hostname);
       tracker.configure({
         projectKey,
         ingestPoint,
         __DISABLE_SECURE_MODE:
-          process.env.NODE_ENV === "development" &&
-          ["localhost", "127.0.0.1"].includes(location.hostname),
-        randomizeMaskLength: true,
+          process.env.NODE_ENV === "development" && isLocalhost,
+        // The OpenReplay server cannot fetch the browser's localhost stylesheets.
+        ...(isLocalhost && { inlineCss: 3 }),
         privateMode: true,
         defaultInputMode: 2,
         obscureTextEmails: true,
         obscureTextNumbers: true,
         domSanitizer: (node) =>
           node.matches("input, textarea, select, [data-private]") ? 2 : 0,
-        captureSanitizer: (data) =>
-          data.kind === "attribute" &&
-          ["value", "title", "aria-label", "placeholder"].includes(data.name)
-            ? null
-            : data.value,
         network: {
           disabled: true,
+          failuresOnly: false,
+          captureInIframes: false,
           capturePayload: false,
           ignoreHeaders: true,
           sessionTokenHeader: false,
@@ -106,7 +107,6 @@ export async function startReplay(owner: string, fresh: boolean) {
     }
     session.ready = true;
     sdk.setUserID(owner);
-    track(fresh ? "login_success" : "session_restored");
     track(fresh ? "login_success" : "session_restored");
     for (const [name, details] of session.queue) track(name, details);
     session.queue = [];

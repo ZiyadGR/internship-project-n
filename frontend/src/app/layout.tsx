@@ -6,7 +6,7 @@ import { GeistSans } from "geist/font/sans";
 import { Providers } from "@/components/session";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Model Marketplace | OCP Group",
+  title: "Model Marketplace",
 };
 const themeScript = `try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') } catch {}`;
 export default async function RootLayout({

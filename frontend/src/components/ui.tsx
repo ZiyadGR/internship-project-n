@@ -1,6 +1,5 @@
 "use client";
 import { useLanguage } from "@/components/language";
-import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   AlertCircle,
@@ -10,6 +9,7 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  LayoutGrid,
   LoaderCircle,
   Moon,
   Search,
@@ -25,13 +25,7 @@ import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
 export function Brand() {
   return (
     <div className="brand">
-      <Image
-        src="/icon.svg"
-        alt="OCP Group"
-        width={32}
-        height={40}
-        unoptimized
-      />
+      <LayoutGrid aria-hidden="true" />
       <span>Model Marketplace</span>
     </div>
   );

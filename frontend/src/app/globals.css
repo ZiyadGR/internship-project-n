@@ -165,14 +165,14 @@ main:focus {
   font-weight: 660;
   line-height: 1.15;
 }
-.brand img {
+.brand > svg {
   width: 32px;
   height: 40px;
   padding: 3px;
-  object-fit: contain;
   flex: none;
   border-radius: 5px;
-  background: #fff;
+  background: var(--tint);
+  color: var(--accent);
 }
 .shell {
   --width: 237px;

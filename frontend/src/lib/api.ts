@@ -77,6 +77,7 @@ async function request<T>(
   path: string,
   { method = "GET", body, signal }: Options = {},
 ): Promise<T> {
+  let requestId: string | null = null;
   try {
     const form = body instanceof URLSearchParams;
     const response = await fetch(base + path, {
@@ -90,6 +91,7 @@ async function request<T>(
     });
     if (response.status === 204) return undefined as T;
     if (response.ok) return (await response.json()) as T;
+    requestId = response.headers.get("X-Request-ID");
     const { status } = response;
     const detail = (await response.json().catch(() => null))?.detail;
     const fields: Record<string, string> = {};
@@ -113,7 +115,11 @@ async function request<T>(
   } catch (e) {
     if (signal?.aborted) throw e;
     const error = e instanceof ApiError ? e : new ApiError(0);
-    track("request_failed", { operation, status: error.status });
+    track("request_failed", {
+      operation,
+      status: error.status,
+      ...(requestId ? { request_id: requestId } : {}),
+    });
     if (
       error.status === 401 &&
       !["login", "signup", "session"].includes(operation)

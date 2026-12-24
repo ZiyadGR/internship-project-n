@@ -14,7 +14,7 @@
   content: "";
   position: absolute;
   inset: 0 0 0 33%;
-  background: url(/ocp-workplace.jpg) no-repeat center 44% / cover;
+  background: url(/valley.svg) no-repeat center 44% / cover;
   z-index: -1;
   mask-image: linear-gradient(to right, transparent 0%, #000 65%);
 }

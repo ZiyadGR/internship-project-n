@@ -215,7 +215,7 @@ textarea.control {
   margin: 16px;
   padding: clamp(24px, 3.5vw, 60px);
   border-radius: 20px;
-  background: #263e2b url(/ocp-workplace.jpg) no-repeat 66% center / cover;
+  background: #263e2b url(/valley.svg) no-repeat 66% center / cover;
 }
 .auth-scene .brand {
   display: inline-flex;

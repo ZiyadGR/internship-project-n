@@ -1,4 +1,4 @@
-# Model Marketplace | OCP Group
+# Model Marketplace
 
 This Next.js frontend uses the existing FastAPI service for authentication, authorization and data. It has no server API routes or database. The employee catalog is at `/`. Administrators also have `/admin`, `/admin/users`, `/admin/solutions` and `/admin/access`.
 
@@ -36,8 +36,3 @@ npm run typecheck
 npm run build
 npm start
 ```
-
-## Branding
-
-- [OCP Group logo](https://commons.wikimedia.org/wiki/File:OCP_Group.svg), authored by OCP Group.
-- [Terraced fields photograph](https://ocpsiteprodsa.blob.core.windows.net/media/2021-06/Rapport%20annuel%20OCP%202018_UK.pdf#page=21), cropped from OCP Group's 2018 Annual Report, page 21. The report does not identify an individual photographer on that page.
