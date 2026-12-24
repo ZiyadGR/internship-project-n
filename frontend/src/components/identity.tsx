@@ -1,5 +1,6 @@
 import { useLanguage } from "@/components/language";
 import { roleName, formatDate, type User, type Role } from "@/lib/models";
+import { iconUrl } from "@/lib/api";
 
 function initials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -68,10 +69,19 @@ export function Details({ user }: { user: User }) {
   );
 }
 
-export function SolutionInitials({ title }: { title: string }) {
+export function SolutionInitials({title, id, icon}: {
+  title: string;
+  id?: string;
+  icon?: string | null;
+}) {
   return (
     <span className="solution-initials" aria-hidden="true" data-private>
-      {initials(title)}
+      {id && icon ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={iconUrl(id, icon)} alt="" data-private />
+      ) : (
+        initials(title)
+      )}
     </span>
   );
 }

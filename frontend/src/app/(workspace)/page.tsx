@@ -9,6 +9,7 @@ import {
   validDestination,
   type Solution,
   type Sort,
+  type SolutionStats
 } from "@/lib/models";
 import { useCollection, useRefresh } from "@/lib/queries";
 import { api } from "@/lib/api";
@@ -16,6 +17,7 @@ import { track } from "@/lib/replay";
 import { SolutionInitials } from "@/components/identity";
 import { useUser } from "@/components/session";
 import { Empty, Loading, Modal, SearchBox, SortSelect } from "@/components/ui";
+import { useQuery } from "@tanstack/react-query";
 
 function Launch({ solution }: { solution: Solution }) {
   const { t } = useLanguage();
@@ -31,7 +33,7 @@ function Launch({ solution }: { solution: Solution }) {
         void api
           .launch(solution.id)
           .catch(() => {})
-          .finally(() => refresh("mine"));
+          .finally(() => refresh("mine", "stats"));
       }}
     >
       {t("launch")}
@@ -40,10 +42,35 @@ function Launch({ solution }: { solution: Solution }) {
   );
 }
 
+function Stats({ value }: { value?: SolutionStats }) {
+  const { t, locale } = useLanguage();
+  if (!value) return null;
+  return (
+    <ul className="tool-stats">
+      <li>{t("statOpens")}: <strong>{value.opens}</strong></li>
+      <li>{t("statUsers")}: <strong>{value.unique_users}</strong></li>
+      <li>{t("statAssigned")}: <strong>{value.assigned}</strong></li>
+      <li>
+        {t("statLast")}:{" "}
+        <strong>
+          {value.last_opened
+            ? formatDate(value.last_opened, locale)
+            : t("statNever")}
+        </strong>
+      </li>
+    </ul>
+  );
+}
+
 export default function Catalog() {
   const { t, locale } = useLanguage();
   const user = useUser();
   const mine = useCollection("mine");
+  const stats = useQuery({
+    queryKey: ["private", "stats"],
+    queryFn: ({ signal }) => api.stats(signal),
+    enabled: user.role === "super_admin",
+  });
   const [query, search] = useState("");
   const [order, sort] = useState<Sort>("used");
   const [list, setList] = useState(false);
@@ -119,10 +146,13 @@ export default function Catalog() {
         <div className={list ? "catalog list-view" : "catalog"}>
           {results.map((solution) => (
             <article className="panel tool" key={solution.id}>
-              <SolutionInitials title={solution.title} />
+              <SolutionInitials title={solution.title} id={solution.id} icon={solution.icon_version}/>
               <div className="tool-copy">
                 <h3 data-private>{solution.title}</h3>
                 <p data-private>{solution.description || t("noDescription")}</p>
+                  <Stats
+                    value={stats.data?.find((s) => s.solution_id === solution.id)}
+                  />
               </div>
               <button
                 className="icon info"
@@ -140,7 +170,7 @@ export default function Catalog() {
       {selection && (
         <Modal drawer title={t("solutionDetails")} close={() => show(null)}>
           <div className="tool-detail">
-            <SolutionInitials title={selection.title} />
+            <SolutionInitials title={selection.title} id={selection.id} icon={selection.icon_version}/>
             <h2 data-private>{selection.title}</h2>
             <p data-private>{selection.description || t("noDescription")}</p>
             <dl className="details" data-private>

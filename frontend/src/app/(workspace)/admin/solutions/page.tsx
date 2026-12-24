@@ -1,7 +1,7 @@
 "use client";
 import { useLanguage } from "@/components/language";
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, ImagePlus} from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -99,7 +99,7 @@ export default function Solutions() {
                 <tr key={s.id}>
                   <td>
                     <div className="person">
-                      <SolutionInitials title={s.title} />
+                      <SolutionInitials title={s.title} id={s.id} icon={s.icon_version}/>
                       <div data-private>
                         <strong>{s.title}</strong>
                         <small className="destination">{s.url}</small>
@@ -192,36 +192,61 @@ function SolutionEditor({
       description: solution?.description ?? "",
     },
   });
+  const [picture, setPicture] = useState<File | null>(null);
+  const [created, setCreated] = useState<Solution | null>(null);
   const label = solution ? t("editSolution") : t("createSolution");
-  async function save(data: SolutionInput) {
+   async function save(data: SolutionInput) {
     try {
-      if (solution) {
+      const current = created ?? solution;
+      let id = current?.id;
+      if (current) {
         const changed: Partial<SolutionInput> = {};
         for (const field of ["title", "url", "description"] as const) {
-          if (data[field] !== (solution[field] ?? ""))
+          if (data[field] !== (current[field] ?? ""))
             changed[field] = data[field];
         }
-        if (Object.keys(changed).length === 0) {
+        if (Object.keys(changed).length)
+          await api.update(current.id, changed);
+        else if (!picture) {
           close();
           return;
         }
-        await api.update(solution.id, changed);
-      } else await api.create(data);
+      } else {
+        // Remembered, so a failed upload does not create it twice
+        const added = await api.create(data);
+        setCreated(added);
+        id = added.id;
+      }
+      if (picture && id) await api.uploadIcon(id, picture);
       await refresh("solutions", "mine", "assigned");
       notify(solution ? "solutionSaved" : "solutionCreated");
       close();
     } catch (e) {
+      void refresh("solutions", "mine");
       formError(e, setError);
     }
   }
   return (
     <Modal title={label} busy={isSubmitting} close={close}>
       <form noValidate onSubmit={handleSubmit(save)}>
-        <Field
-          label={t("title")}
-          {...register("title")}
-          error={errors.title?.message}
-        />
+        <div className="title-row">
+          <Field
+            label={t("title")}
+            {...register("title")}
+            error={errors.title?.message}
+          />
+          <label className="btn">
+            <ImagePlus />
+            {t("picture")}
+            <input
+              type="file"
+              className="sr-only"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={(e) => setPicture(e.target.files?.[0] ?? null)}
+            />
+          </label>
+        </div>
+        {picture && <p data-private>{picture.name}</p>}
         <Field
           label={t("url")}
           placeholder="https://"
@@ -247,7 +272,7 @@ function SolutionEditor({
         <Actions
           cancel={close}
           busy={isSubmitting}
-          disabled={!isDirty && !!solution}
+          disabled={!isDirty && !picture && !!solution}
           submit={solution ? t("save") : label}
         />
       </form>

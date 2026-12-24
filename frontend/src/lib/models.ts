@@ -17,7 +17,17 @@ export type Solution = {
   url: string;
   description: string | null;
   created_at: string;
+  icon_version: string | null;
 };
+
+export type SolutionStats = {
+  solution_id: string;
+  opens: number;
+  unique_users: number;
+  assigned: number;
+  last_opened: string | null;
+};
+
 export type Assignment = {
   id: string;
   user_id: string;

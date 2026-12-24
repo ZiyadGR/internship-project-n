@@ -490,3 +490,22 @@ td .btn {
 .terminal-tools button:disabled {
   opacity: 0.5;
 }
+
+.title-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.title-row .field {
+  flex: 1;
+}
+.title-row > .btn {
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+.solution-initials img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}

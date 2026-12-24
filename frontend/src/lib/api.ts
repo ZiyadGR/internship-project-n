@@ -7,6 +7,7 @@ import type {
   Role,
   Solution,
   SolutionInput,
+  SolutionStats,
   User,
 } from "./models";
 import type { MessageKey } from "./i18n";
@@ -29,6 +30,9 @@ const errors: Record<number, MessageKey> = {
   422: "invalidFields",
   429: "rateLimit",
 };
+export function iconUrl(id: string, version: string) {
+  return `${base}${solutions}/${id}/icon?v=${encodeURIComponent(version)}`;
+}
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -79,7 +83,7 @@ async function request<T>(
 ): Promise<T> {
   let requestId: string | null = null;
   try {
-    const form = body instanceof URLSearchParams;
+    const form = body instanceof URLSearchParams || body instanceof FormData;
     const response = await fetch(base + path, {
       method,
       signal,
@@ -166,6 +170,16 @@ export const api = {
     request<Solution[]>("mine", solutions + "/mine", { signal }),
   solutions: (signal: AbortSignal) =>
     request<Solution[]>("solutions", solutions + "/", { signal }),
+    stats: (signal: AbortSignal) =>
+    request<SolutionStats[]>("stats", solutions + "/stats", { signal }),
+  uploadIcon: (id: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<void>("upload_icon", solutions + "/" + id + "/icon", {
+      method: "POST",
+      body,
+    });
+  },
   create: (data: SolutionInput) =>
     request<Solution>("create_solution", solutions + "/", {
       method: "POST",
