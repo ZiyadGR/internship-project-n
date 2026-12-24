@@ -1,8 +1,8 @@
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, Text, UniqueConstraint, Uuid
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, UniqueConstraint, Uuid, LargeBinary, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, column_property
 
 
 class UserRole:
@@ -42,6 +42,23 @@ class Solution(Base):
     # Employees who have access to this solution
     employee_access: Mapped[list["UserSolutionAccess"]] = relationship(back_populates="solution", cascade="all, delete-orphan")
 
+
+class SolutionIcon(Base):
+    __tablename__ = "solution_icons"
+
+    solution_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("solutions.id", ondelete="CASCADE"), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    data: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+# Loaded with every solution, without loading the picture itself
+Solution.icon_version = column_property(
+    select(SolutionIcon.updated_at)
+    .where(SolutionIcon.solution_id == Solution.id)
+    .correlate_except(SolutionIcon)
+    .scalar_subquery()
+)
 
 class UserSolutionAccess(Base):
     __tablename__ = "user_solution_access"
