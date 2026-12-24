@@ -1,6 +1,6 @@
 from typing import Annotated
 from uuid import UUID
-from datetime import datetime, UTC
+from datetime import datetime, UTC, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status, Response, UploadFile
 from sqlalchemy import delete, func, select
@@ -384,8 +384,14 @@ async def solution_stats(db: Annotated[AsyncSession, Depends(get_async_session)]
 # Admin only. Adds or replaces the picture of a solution.
 @router_solutions.post("/{solution_id}/icon", status_code=status.HTTP_204_NO_CONTENT)
 async def upload_icon(request: Request, solution_id: UUID, file: UploadFile, db: Annotated[AsyncSession, Depends(get_async_session)], admin: Annotated[models.User, Depends(require_admin)]):
-    if await db.get(models.Solution, solution_id) is None:
+
+    solution = await db.get(models.Solution, solution_id)
+    if solution is None:
         raise HTTPException(status_code=404, detail="Solution not found")
+
+    # A first picture sent right after creation belongs to "Solution created"
+    age = datetime.now(UTC) - solution.created_at.replace(tzinfo=UTC)
+    part_of_creation = solution.icon_version is None and age < timedelta(minutes=1)
 
     data = await file.read(MAX_ICON_BYTES + 1)
     content_type = image_type(data)
@@ -402,6 +408,9 @@ async def upload_icon(request: Request, solution_id: UUID, file: UploadFile, db:
     )
     await db.commit()
 
+    if part_of_creation:
+        return
+    
     await write_audit_event(
         event_name=EventName.SOLUTION_UPDATED,
         result="success",

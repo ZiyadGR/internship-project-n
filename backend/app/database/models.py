@@ -1,6 +1,6 @@
 import uuid
 from datetime import UTC, datetime
-
+from typing import TYPE_CHECKING
 from sqlalchemy import DateTime, ForeignKey, Index, String, Text, UniqueConstraint, Uuid, LargeBinary, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, column_property
 
@@ -39,6 +39,8 @@ class Solution(Base):
     description: Mapped[str] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC))
 
+    if TYPE_CHECKING:
+        icon_version: Mapped[datetime | None]
     # Employees who have access to this solution
     employee_access: Mapped[list["UserSolutionAccess"]] = relationship(back_populates="solution", cascade="all, delete-orphan")
 
