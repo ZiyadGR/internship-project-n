@@ -48,14 +48,6 @@ async def generate_nickname(db: AsyncSession, fullname: str) -> str:
         number += 1
 
 
-async def get_user_by_nickname(db: AsyncSession, nickname: str) -> models.User | None:
-    clean = nickname.lstrip("@").lower()
-    result = await db.execute(
-        select(models.User).where(models.User.nickname == clean)
-    )
-    return result.scalar_one_or_none()
-
-
 
 router_users = APIRouter()
 

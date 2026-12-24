@@ -21,14 +21,6 @@ class UserBase(BaseModel):
     email: EmailStr = Field(max_length=120)
 
 
-
-# Login Request
-class UserLogin(BaseModel):
-    email: EmailStr
-    password: str
-
-
-
 # Signup Request
 class UserCreate(UserBase):
     department: Department
@@ -47,13 +39,6 @@ class UserResponse(BaseModel):
     nickname: str
     created_at: datetime
     role: str
-
-
-
-# Admin response
-class Admin(UserResponse):
-    pass
-
 
 
 # Update role
@@ -75,9 +60,3 @@ class UpdateProfile(BaseModel):
         if value is None:
             raise ValueError("Profile fields cannot be null")
         return value
-
-
-# Token JWT
-class Token(BaseModel):
-    access_token: str
-    token_type: str
