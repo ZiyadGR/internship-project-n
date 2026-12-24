@@ -72,9 +72,7 @@ it comes from the proxy's IP, so all users would share one limit.
 To fix it:
 1. The proxy must send the X-Forwarded-For header
    (most proxies do this by default or with one setting).
-2. Start uvicorn with the proxy IP it should trust:
-
-   uvicorn app.main:app --proxy-headers --forwarded-allow-ips="PROXY_IP"
+2. Set the FORWARDED_ALLOW_IPS environment variable to the proxy IP, then start the backend with python main.py.
 
 Replace PROXY_IP with the real IP of the proxy. Use "*" only if
 nobody except the proxy can reach the app directly.

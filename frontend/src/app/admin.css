@@ -493,14 +493,15 @@ td .btn {
 
 .title-row {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 10px;
 }
 .title-row .field {
   flex: 1;
 }
 .title-row > .btn {
-  margin-bottom: 16px;
+  margin-top: 27px; 
+  height: 42px;
   cursor: pointer;
 }
 .solution-initials img {
